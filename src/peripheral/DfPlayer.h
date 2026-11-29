@@ -1,66 +1,74 @@
 #pragma once
 
 // ============================================================================
-// DfPlayer — DFPlayer Mini (MP3-модуль) по программному UART, TX-only.
+// DfPlayer — DFPlayer Mini (MP3-модуль) по программному UART + BUSY-пин.
 // ----------------------------------------------------------------------------
 // Платформа: ATmega328P/328, Arduino Nano (guard: hw/Mcu.h через SoftUart).
-// Ресурсы:   1 GPIO (TX на RX модуля через резистор 1 кОм recommended).
-//            Использует bus::SoftUartTx<PIN,BAUD> — IRQ off ~1 мс/байт @9600.
-//            0 байт RAM: кадр собирается на стеке (10 байт).
-// Предусл.:  init() до команд. Модуль питается и SD-карта вставлена.
-//            Пауза >= 30 мс между командами — ответственность вызывающего
-//            (модуль может потерять команду при плотной отправке).
-// Контекст:  main (blocking); не из ISR. ~10 мс на кадр @9600.
-// Огранич.:  TX-only: ответы модуля не читаются (RX не подключён).
-//            Статус воспроизведения/ошибки неизвестны — fire-and-forget.
-//            Для обратной связи нужен SoftUartRx + парсер ответов (позже).
-//            volume 0..30, track/file 1..65535 (нумерация на SD).
-// Зависит:   bus/SoftUart.h, base/Status.h, hw/Mcu.h.
+// Ресурсы:   2 GPIO: TX_PIN (→ RX модуля через 1 кОм), BUSY_PIN (← BUSY модуля).
+//            Использует bus::SoftUartTx<TX_PIN,BAUD> — IRQ off ~1 мс/байт @9600.
+//            0 байт RAM: пины compile-time, кадр 10 байт на стеке.
+// Предусл.:  init() до команд; модуль запитан, SD вставлена. init() сам ждёт
+//            500 мс (инициализация SD плеером) — как старый begin().
+//            Пауза >= 30 мс между командами — ответственность вызывающего.
+// Контекст:  main (blocking); не из ISR. ~10 мс на кадр @9600, init ~510 мс.
+// Огранич.:  TX-only: ответы модуля по UART не читаются. Статус воспроизведения
+//            берётся с BUSY-пина (LOW = играет, HIGH = простой) — аппаратно,
+//            без парсинга протокола. Ошибки модуля (нет SD/файла) не видны.
+//            BUSY_PIN обязателен (compile-time). Если не подключён — подтянуть
+//            к VCC: isBusy() всегда false.
+//            playFolder: folder/track != 0 (как старый API). По спецификации
+//            FN-M16P folder 01..99, track 01..255; верхнюю границу не проверяем
+//            (совместимость со старым кодом, модуль сам игнорирует неверные).
+// Зависит:   bus/SoftUart.h, hw/Pin.h, base/Status.h, hw/Mcu.h, /hw/Wait.h.
 // ============================================================================
 #include "../hw/Mcu.h"
+#include "../hw/Pin.h"
 #include "../base/Status.h"
 #include "../bus/SoftUart.h"
+#include "../hw/Wait.h"
 
 namespace peripheral {
 
-// Протокол DFPlayer Mini (DFRobot FN-M16P / совместимые):
-// кадр 10 байт: 7E FF 06 CMD FEEDBACK PAR_H PAR_L CHK_H CHK_L EF
-// checksum = 0 - (FF + 06 + CMD + FEEDBACK + PAR_H + PAR_L), big-endian.
-// FEEDBACK=0x00 — без запроса подтверждения.
-template<typename TX_PIN, uint32_t BAUD = 9600>
+// Протокол DFPlayer Mini (DFRobot FN-M16P / совместимые), 10 байт:
+//   [0]=7E [1]=FF [2]=06 [3]=CMD [4]=FEEDBACK [5]=PAR_H [6]=PAR_L
+//   [7]=CHK_H [8]=CHK_L [9]=EF
+// checksum = -(sum байтов 1..6), big-endian.
+// Эквивалентно старой формуле 0xFFFF - sum + 1 (проверено: cmd 06/0F/03/16).
+// FEEDBACK=0x00 — без запроса подтверждения (TX-only).
+template<typename TX_PIN, typename BUSY_PIN, uint32_t BAUD = 9600>
 struct DfPlayer {
     using Tx = bus::SoftUartTx<TX_PIN, BAUD>;
 
-    static constexpr uint8_t CMD_VOLUME    = 0x06;
-    static constexpr uint8_t CMD_PLAY_TF   = 0x03;   // play track by index (root)
-    static constexpr uint8_t CMD_PLAY_MP3  = 0x12;   // play file in MP3 folder
-    static constexpr uint8_t CMD_STOP      = 0x16;
-    static constexpr uint8_t CMD_RESET     = 0x0C;
+    static constexpr uint8_t CMD_VOLUME      = 0x06;
+    static constexpr uint8_t CMD_PLAY_TRACK  = 0x03;   // трек по индексу в корне
+    static constexpr uint8_t CMD_PLAY_FOLDER = 0x0F;   // папка + трек по индексу
+    
+    // Аналог старого begin(stream, busyPin): TX/BUSY init + пауза SD + громкость.
+    // vol по умолчанию 20 (как в старом коде). Пауза 500 мс cycle-counted.
+    static base::Status init(uint8_t vol = 20) {
+        Tx::init();
+        BUSY_PIN::init(hw::Dir::InPullUp);
+        hw::wait::ms<500>();      // инициализация SD плеером
+        return volume(vol);
+    }
 
-    static base::Status init() { return Tx::init(), base::ok(); }
+    // BUSY-пин: LOW = играет, HIGH = простой/остановлен.
+    static bool isBusy() { return !BUSY_PIN::read(); }
 
-    // Громкость 0..30. Вне диапазона — BadParam.
+    // Папка + трек (cmd 0x0F). param = (folder << 8) | track. Валидация: оба != 0.
+    static base::Status playFolder(uint8_t folder, uint8_t track) {
+        if (folder == 0 || track == 0) return base::err(base::Err::BadParam);
+        uint16_t param = ((uint16_t)folder << 8) | track;
+        return sendCmd(CMD_PLAY_FOLDER, param);
+    }
+
+    // Громкость 0..30.
     static base::Status volume(uint8_t vol) {
         if (vol > 30) return base::err(base::Err::BadParam);
         return sendCmd(CMD_VOLUME, vol);
     }
 
-    // Трек по индексу в корне SD (1..65535).
-    static base::Status playTrack(uint16_t n) {
-        if (n == 0) return base::err(base::Err::BadParam);
-        return sendCmd(CMD_PLAY_TF, n);
-    }
-
-    // Файл в папке MP3 (имена 0001.mp3 .. 9999.mp3).
-    static base::Status playMp3(uint16_t n) {
-        if (n == 0) return base::err(base::Err::BadParam);
-        return sendCmd(CMD_PLAY_MP3, n);
-    }
-
-    static base::Status stop()  { return sendCmd(CMD_STOP, 0); }
-    static base::Status reset() { return sendCmd(CMD_RESET, 0); }
-
-    // Низкоуровневая отправка произвольной команды.
+    // Низкоуровневая отправка (аналог старого sendCommand).
     static base::Status sendCmd(uint8_t cmd, uint16_t param) {
         uint8_t ph = (uint8_t)(param >> 8);
         uint8_t pl = (uint8_t)(param & 0xFF);

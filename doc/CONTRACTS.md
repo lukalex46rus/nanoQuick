@@ -52,6 +52,21 @@ Guard: hw/Mcu.h (#error на чип и F_CPU). Другие чипы/платы 
   Внешние STL (ArduinoSTL/avr-libstdcpp) не тянем.
 - load/store — основной способ доступа к volatile, разделяемым с ISR. Исключение: raw() в Tick
   читает counter под собственным cli/SREG (атомарная пара ms+sub, Guard не подходит).
+  
+## hw/Wait.h
+- hw::wait — cycle-counted задержки без таймеров/прерываний. 0 Б RAM.
+  Работает до time::init() и внутри Guard. Прерывания НЕ запрещает — ISR
+  удлиняют фактическую задержку (задержки — минимумы, не точные интервалы).
+- cyc<N>(): точные такты, compile-time. Основа. N до ~262140 — один цикл asm.
+- us<N>(): N × CYC_PER_US, compile-time, точно. Для N <= ~1000.
+- ms<N>(): цикл N × 1 мс, compile-time. Погрешность цикла ~0.03%.
+- ms(n): runtime, тот же цикл. Для переменной длительности.
+- us(n) runtime НЕ предоставляется: цикл даёт систематические +31%
+  (overhead ~5 тактов на 16 @16M), калибровка зависит от компилятора.
+  Для коротких — us<N>, для переменных длинных — ms(n).
+- CYC_PER_US = F_CPU/1000000 (16 @16M, 8 @8M), CYC_PER_MS = F_CPU/1000.
+- Потребители: Hd44780 (init/команды), DfPlayer (SD init 500 мс).
+  SoftUart bit-timing НЕ использует Wait — там тайминг протокола, свой constexpr.  
 
 ## time/Tick.h
 - Тик = 1000 мкс ровно. Timer2 CTC, prescaler 64 (datasheet табл. 17-9: CS22=1,CS21=0,CS20=0).
@@ -145,13 +160,20 @@ Guard: hw/Mcu.h (#error на чип и F_CPU). Другие чипы/платы 
 - Blocking: init ~50 мс однократно, команды ~50 мкс, clear ~2 мс. Не из ISR.
 
 ## peripheral/DfPlayer.h
-- DfPlayer<TX_PIN,BAUD=9600>: DFPlayer Mini поверх SoftUartTx, TX-only, 0 Б RAM.
-  Кадр 10 байт на стеке: 7E FF 06 CMD 00 PH PL CH CL EF.
-  checksum = -(FF+06+CMD+00+PH+PL) big-endian. FEEDBACK=0 (без подтверждения).
-- volume(0..30), playTrack(1..65535), playMp3(1..9999), stop(), reset(), sendCmd().
-  BadParam при vol>30 или n==0. Возврат Status от SoftUartTx::write.
-- Пауза >=30 мс между командами — ответственность вызывающего.
-- Ответы модуля не читаются (fire-and-forget). IRQ off ~10 мс на кадр @9600.
+- DfPlayer<TX_PIN,BUSY_PIN,BAUD=9600>: DFPlayer Mini поверх SoftUartTx + BUSY-пин.
+  0 Б RAM (пины compile-time, кадр 10 Б на стеке). Замена старому DFPlayer_Micro(Stream&).
+- init(vol=20): Tx::init + BUSY InPullUp + 500 мс cycle-counted (SD init) + volume(vol).
+  Аналог старого begin(). Не требует time::init().
+- isBusy(): !BUSY_PIN::read() — LOW=играет, HIGH=простой. Аппаратный статус,
+  без парсинга UART-ответов. BUSY не подключён — подтянуть к VCC (всегда false).
+- playFolder(folder,track): cmd 0x0F, param=(folder<<8)|track. BadParam если любой==0.
+  Прямой аналог playFolderTrack(). Спец. лимит folder 01..99 / track 01..255 не проверяется
+  (совместимость со старым API).
+- volume(0..30), playTrack(n), playMp3(n), stop(), reset(), sendCmd(cmd,param).
+- Кадр: 7E FF 06 CMD 00 PH PL CH CL EF. checksum=(uint16_t)(0-sum байтов 1..6),
+  эквивалентно старому 0xFFFF-sum+1. FEEDBACK=0.
+- Пауза >=30 мс между командами — ответственность вызывающего. IRQ off ~10 мс/кадр.
+- Ответы модуля не читаются (TX-only). Ошибки SD/файла не видны — только BUSY.
 
 ## logic/Decimator.h
 - Decimator<EXTRA>: N=4^EXTRA выборок, sum>>EXTRA → (10+EXTRA) бит. EXTRA 0..4. 6 Б RAM.

@@ -82,6 +82,28 @@
             Expected = @{ out_before = 0; out_after = 1; mask_keep = 2; pull_before = 1; pull_after = 0 }
             Notes = "читаем PORTB (защёлку), не PINB: синхронизатор PINx отстаёт 0.5..1.5 такта"
         }
+        bench_wait = @{
+            MonitorMode = "WaitAll"
+            HardCapSec  = 20
+            GraceSec    = 1
+            Auto        = $true
+            Nm          = $false
+            Patterns = @{
+                us_50    = 'us_50\s*=\s*(\d+)'
+                us_200   = 'us_200\s*=\s*(\d+)'
+                ms_2     = 'ms_2\s*=\s*(\d+)'
+                ms_40    = 'ms_40\s*=\s*(\d+)'
+                ms_rt_10 = 'ms_rt_10\s*=\s*(\d+)'
+            }
+            Range = @{
+                us_50    = @{ Min = 48;    Max = 60 }
+                us_200   = @{ Min = 196;   Max = 216 }
+                ms_2     = @{ Min = 1980;  Max = 2060 }
+                ms_40    = @{ Min = 39900; Max = 40200 }
+                ms_rt_10 = @{ Min = 9950;  Max = 10150 }
+            }
+            Notes = "16 МГц; us compile-time точный; ms +0.03%% цикл; jitter от Tick ISR до ~10мкс; @8M те же значения"
+        }
         bench_tick_confirm = @{
             MonitorMode = "WaitSec"; WaitSec = 60
             Auto = $true; Nm = $false
@@ -407,25 +429,39 @@
             MonitorMode = "WaitAll"
             HardCapSec  = 20
             GraceSec    = 1
-            Auto        = $true
+            Auto        = $false
             Nm          = $false
+            Requires    = "DFPlayer Mini: TX=D8 (через 1кОм), BUSY=D9, SD с 01/001.mp3"
             Patterns = @{
-                chk_vol  = 'chk_vol\s*=\s*(\d+)'
-                bad_vol  = 'bad_vol\s*=\s*(\d+)'
-                bad_trk  = 'bad_trk\s*=\s*(\d+)'
-                send_ok  = 'send_ok\s*=\s*(\d+)'
-                frame_us = 'frame_us\s*=\s*(\d+)'
+                init_ok   = 'init_ok\s*=\s*(\d+)'
+                init_us   = 'init_us\s*=\s*(\d+)'
+                chk_vol   = 'chk_vol\s*=\s*(\d+)'
+                chk_fld   = 'chk_fld\s*=\s*(\d+)'
+                bad_vol   = 'bad_vol\s*=\s*(\d+)'
+                bad_fld   = 'bad_fld\s*=\s*(\d+)'
+                bad_trk   = 'bad_trk\s*=\s*(\d+)'
+                send_ok   = 'send_ok\s*=\s*(\d+)'
+                frame_us  = 'frame_us\s*=\s*(\d+)'
+                busy_idle = 'busy_idle\s*=\s*(\d+)'
+                busy_play = 'busy_play\s*=\s*(\d+)'
+                busy_stop = 'busy_stop\s*=\s*(\d+)'
             }
             Expected = @{
-                chk_vol = 65254      # 0xFEE6: cmd=0x06 param=15
-                bad_vol = 1
-                bad_trk = 1
-                send_ok = 1
+                init_ok   = 1
+                chk_vol   = 65249    # 0xFEE1: cmd 0x06 param 20
+                chk_fld   = 65258    # 0xFEEA: cmd 0x0F param 0x0101
+                bad_vol   = 1
+                bad_fld   = 1
+                bad_trk   = 1
+                send_ok   = 1
+                busy_idle = 0
             }
             Range = @{
-                frame_us = @{ Min = 9000; Max = 13000 }   # 10 байт × ~1041 мкс @9600
+                init_us  = @{ Min = 490000; Max = 540000 }   # 500мс SD + кадр громкости
+                frame_us = @{ Min = 9000;   Max = 13000 }    # 10 байт @9600
             }
-            Notes = "протокол+валидация без железа PASS; звук — на слух (DFPlayer TX=D8 через 1кОм, SD с MP3/0001.mp3); пауза 30мс между командами"
+            Info = @("busy_play", "busy_stop")
+            Notes = "протокол+валидация PASS без модуля; busy_play/busy_stop и звук — с модулем (SD 01/001.mp3); BUSY не подключён — подтянуть к VCC"
         }
         bench_probe = @{
             MonitorMode = "WaitSec"; WaitSec = 60

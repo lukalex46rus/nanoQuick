@@ -17,11 +17,12 @@
 //            те же адреса строк 0/1 работают; 16×4/20×2 — проверить адресацию.
 //            CGRAM (свои символы) — через command()/data(), API позже.
 //            Задержки — минимумы по datasheet, не точные тайминги.
-// Зависит:   hw/Mcu.h, hw/Pin.h, base/Status.h.
+// Зависит:   hw/Mcu.h, hw/Pin.h, base/Status.h, /hw/Wait.h.
 // ============================================================================
 #include "../hw/Mcu.h"
 #include "../hw/Pin.h"
 #include "../base/Status.h"
+#include "../hw/Wait.h"
 
 namespace peripheral {
 
@@ -30,19 +31,6 @@ namespace peripheral {
 // Instruction execution: 37 мкс (большинство), clear/home 1.52 мс.
 template<typename RS, typename EN, typename D4, typename D5, typename D6, typename D7>
 struct Hd44780 {
-    static constexpr uint32_t CYC_US = F_CPU / 1000000UL;   // тактов на мкс
-
-    // Короткая задержка (compile-time). Для длинных — delayMs<N>().
-    template<uint32_t CYCLES>
-    static inline void delayCyc() { __builtin_avr_delay_cycles(CYCLES); }
-
-    // Длинная задержка: N × 1 мс циклом (короткий builtin внутри — малый код).
-    template<uint16_t MS>
-    static inline void delayMs() {
-        for (uint16_t i = 0; i < MS; ++i)
-            __builtin_avr_delay_cycles(F_CPU / 1000UL);
-    }
-
     // ---- Инициализация ----------------------------------------------------
     // Последовательность 4-bit init по datasheet (Figure 24).
     static void init() {
@@ -53,12 +41,12 @@ struct Hd44780 {
         D6::init(hw::Dir::Out, hw::Level::Low);
         D7::init(hw::Dir::Out, hw::Level::Low);
 
-        delayMs<40>();              // power-on reset (>40 мс после VCC stable)
+        hw::wait::ms<40>();          // power-on reset (>40 мс после VCC stable)
 
-        write4(0x03); delayMs<5>(); // 8-bit mode attempt 1 (>4.1 мс)
-        write4(0x03); delayMs<5>(); // attempt 2 (>4.1 мс)
-        write4(0x03); delayCyc<200 * CYC_US>();  // attempt 3 (>100 мкс)
-        write4(0x02); delayCyc<200 * CYC_US>();  // switch to 4-bit
+        write4(0x03); hw::wait::ms<5>(); // 8-bit mode attempt 1 (>4.1 мс)
+        write4(0x03); hw::wait::ms<5>(); // attempt 2 (>4.1 мс)
+        write4(0x03); hw::wait::us<200>();  // attempt 3 (>100 мкс)
+        write4(0x02); hw::wait::us<200>();  // switch to 4-bit
 
         command(0x28);              // function set: 4-bit, 2 lines, 5x8
         command(0x08);              // display off
@@ -72,8 +60,8 @@ struct Hd44780 {
         RS::low();
         send(cmd);
         // clear/home требуют 1.52 мс, остальные 37 мкс.
-        if (cmd == 0x01 || cmd == 0x02) delayMs<2>();
-        else                            delayCyc<50 * CYC_US>();
+        if (cmd == 0x01 || cmd == 0x02) hw::wait::ms<2>();
+        else                            hw::wait::us<50>();
     }
 
     static void clear() { command(0x01); }
@@ -95,7 +83,7 @@ struct Hd44780 {
     static void data(uint8_t b) {
         RS::high();
         send(b);
-        delayCyc<50 * CYC_US>();
+        hw::wait::us<50>();
     }
 
     static void print(const char* s) { while (*s) data((uint8_t)*s++); }
@@ -118,9 +106,9 @@ private:
         if (b & 0x08) D7::high(); else D7::low();
         // Data setup выполняется естественно (sbi/cbi по 2 такта).
         EN::high();
-        delayCyc<16>();             // EN pulse >= 450 нс (1 мкс @16M)
+        hw::wait::cyc<16>();             // EN pulse >= 450 нс (1 мкс @16M)
         EN::low();
-        delayCyc<16>();             // hold + cycle margin
+        hw::wait::cyc<16>();             // hold + cycle margin
     }
 
     // Байт двумя нибблами: старший, затем младший.

@@ -18,7 +18,8 @@
 | GPIO (soft UART) | bus::SoftUartTx/Rx (bit-bang) | свободен: любые пины кроме занятых периферией; несколько экземпляров |
 | MCP23017 (внешний) | peripheral::Mcp23017<ADDR,BUS> | на шине TWI: 0x20..0x27, до 8 чипов × 16 GPIO = 128 линий |
 | GPIO (LCD) | peripheral::Hd44780<RS,EN,D4..D7> | 6 пинов, write-only (RW=GND); свободен выбор пинов |
-| GPIO (DFPlayer) | peripheral::DfPlayer<TX_PIN> | 1 пин TX через SoftUartTx; IRQ off ~10мс/кадр |
+| GPIO (DFPlayer) | peripheral::DfPlayer<TX_PIN,BUSY_PIN> | 2 пина: TX через SoftUartTx (IRQ off ~10мс/кадр), BUSY вход (аппаратный статус) |
+| CPU (busy-wait) | hw::wait::cyc/us/ms | не занимает периферию; блокирует CPU, ISR добавляют jitter |
 
 ## Примечания
 - USART0 один: bus::Uart<BAUD> и dbg и Serial не сосуществуют. init() перезаписывает настройки.
