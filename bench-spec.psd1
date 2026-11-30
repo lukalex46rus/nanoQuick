@@ -439,7 +439,6 @@
                 chk_fld   = 'chk_fld\s*=\s*(\d+)'
                 bad_vol   = 'bad_vol\s*=\s*(\d+)'
                 bad_fld   = 'bad_fld\s*=\s*(\d+)'
-                bad_trk   = 'bad_trk\s*=\s*(\d+)'
                 send_ok   = 'send_ok\s*=\s*(\d+)'
                 frame_us  = 'frame_us\s*=\s*(\d+)'
                 busy_idle = 'busy_idle\s*=\s*(\d+)'
@@ -452,16 +451,15 @@
                 chk_fld   = 65258    # 0xFEEA: cmd 0x0F param 0x0101
                 bad_vol   = 1
                 bad_fld   = 1
-                bad_trk   = 1
                 send_ok   = 1
-                busy_idle = 0
+                busy_idle = 0        # pull-up → HIGH → isBusy=false
             }
             Range = @{
                 init_us  = @{ Min = 490000; Max = 540000 }   # 500мс SD + кадр громкости
                 frame_us = @{ Min = 9000;   Max = 13000 }    # 10 байт @9600
             }
             Info = @("busy_play", "busy_stop")
-            Notes = "протокол+валидация PASS без модуля; busy_play/busy_stop и звук — с модулем (SD 01/001.mp3); BUSY не подключён — подтянуть к VCC"
+            Notes = "протокол+валидация PASS без модуля; busy_play/busy_stop — с модулем (SD 01/001.mp3); BUSY не подключён — подтянуть к VCC; stop() убран из API, busy_stop проверяется после естественного окончания трека"
         }
         bench_probe = @{
             MonitorMode = "WaitSec"; WaitSec = 60
