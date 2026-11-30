@@ -1,0 +1,50 @@
+{
+  "bench": "bench_hd44780",
+  "timestamp": "2026-11-30T22:21:35.7682582+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "status": "PASS",
+  "flash": 2714,
+  "sram": 264,
+  "monitor": {
+    "graceSec": 1,
+    "waitSec": 0,
+    "hardCapSec": 20,
+    "mode": "WaitAll",
+    "seconds": 7.2
+  },
+  "expected": null,
+  "range": {
+    "clear_us": {
+      "Max": 2400,
+      "Min": 1900
+    },
+    "cmd_us": {
+      "Max": 120,
+      "Min": 40
+    },
+    "init_us": {
+      "Max": 65000,
+      "Min": 45000
+    }
+  },
+  "info": [
+    "visual"
+  ],
+  "actual": {
+    "cmd_us": 76,
+    "clear_us": 2044,
+    "visual": 1,
+    "init_us": 53244
+  },
+  "pass": true,
+  "details": "clear_us=2044, cmd_us=76, init_us=53244, visual=1(info)",
+  "requires": "LCD HD44780 20x4: RS=D2 EN=D3 D4=D4 D5=D5 D6=D6 D7=D7, RW=GND",
+  "notes": "UART-часть проверяет тайминги; текст на 4 строках — визуально. RW=GND обязателен (write-only)",
+  "logs": {
+    "compile": "compile.txt",
+    "monitor": "monitor.txt",
+    "upload": "upload.txt"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "bench": "bench_deadline",
+  "timestamp": "2026-11-30T22:20:51.0378256+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "status": "PASS",
+  "flash": 3026,
+  "sram": 232,
+  "monitor": {
+    "graceSec": 1,
+    "waitSec": 0,
+    "hardCapSec": 20,
+    "mode": "WaitAll",
+    "seconds": 7.6
+  },
+  "expected": null,
+  "range": {
+    "sd_100us": {
+      "Max": 108,
+      "Min": 96
+    },
+    "dl_10ms_us": {
+      "Max": 10100,
+      "Min": 9900
+    },
+    "sd_65535us": {
+      "Max": 67000,
+      "Min": 64000
+    },
+    "sd_5us_up": {
+      "Max": 16,
+      "Min": 4
+    }
+  },
+  "info": null,
+  "actual": {
+    "sd_100us": 100,
+    "sd_65535us": 65532,
+    "dl_10ms_us": 10000,
+    "sd_5us_up": 8,
+    "left_1ms": 99
+  },
+  "pass": true,
+  "details": "sd_100us=100, dl_10ms_us=10000, sd_65535us=65532, sd_5us_up=8",
+  "requires": null,
+  "notes": "sd_5us_up ~8 (округление вверх); sd_65535us ~65536 — B1 защита от wrap us_+3 (16-bit баг -> ~0)",
+  "logs": {
+    "compile": "compile.txt",
+    "monitor": "monitor.txt",
+    "upload": "upload.txt"
+  }
+}

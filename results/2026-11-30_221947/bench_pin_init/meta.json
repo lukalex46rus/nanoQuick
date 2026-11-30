@@ -1,0 +1,46 @@
+{
+  "bench": "bench_pin_init",
+  "timestamp": "2026-11-30T22:23:25.7999676+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "status": "PASS",
+  "flash": 1106,
+  "sram": 252,
+  "monitor": {
+    "graceSec": 1,
+    "waitSec": 0,
+    "hardCapSec": 20,
+    "mode": "WaitAll",
+    "seconds": 7.5
+  },
+  "expected": {
+    "tog_read": 0,
+    "portB_aft": 2,
+    "portB_bef": 2,
+    "out_high": 1,
+    "ddrB_aft": 1,
+    "ddrB_bef": 0,
+    "pull_read": 1
+  },
+  "range": null,
+  "info": null,
+  "actual": {
+    "ddrB_bef": 0,
+    "portB_bef": 2,
+    "out_high": 1,
+    "tog_read": 0,
+    "ddrB_aft": 1,
+    "pull_read": 1,
+    "portB_aft": 2
+  },
+  "pass": true,
+  "details": "tog_read=0, portB_aft=2, portB_bef=2, out_high=1, ddrB_aft=1, ddrB_bef=0, pull_read=1",
+  "requires": null,
+  "notes": "маски 0x03 в бенче: PB5/D13 трогает bootloader; PORTB-защёлка не PINB (синхронизатор)",
+  "logs": {
+    "compile": "compile.txt",
+    "monitor": "monitor.txt",
+    "upload": "upload.txt"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "bench": "bench_atomic",
+  "timestamp": "2026-11-30T22:20:36.3765074+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "status": "PASS",
+  "flash": 1300,
+  "sram": 206,
+  "monitor": {
+    "graceSec": 1,
+    "waitSec": 0,
+    "hardCapSec": 20,
+    "mode": "WaitAll",
+    "seconds": 7.0
+  },
+  "expected": {
+    "r8": 165,
+    "mono": 1,
+    "r32": 3735928559,
+    "enum_rt": 2
+  },
+  "range": null,
+  "info": null,
+  "actual": {
+    "mono": 1,
+    "r8": 165,
+    "enum_rt": 2,
+    "r32": 3735928559
+  },
+  "pass": true,
+  "details": "r8=165, mono=1, r32=3735928559, enum_rt=2",
+  "requires": null,
+  "notes": "r32 = 0xDEADBEEF; static_assert trait — сборка = pass",
+  "logs": {
+    "compile": "compile.txt",
+    "monitor": "monitor.txt",
+    "upload": "upload.txt"
+  }
+}

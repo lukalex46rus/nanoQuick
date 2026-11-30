@@ -1,0 +1,55 @@
+{
+  "bench": "bench_uart",
+  "timestamp": "2026-11-30T22:27:50.0754355+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "status": "PASS",
+  "flash": 1994,
+  "sram": 236,
+  "monitor": {
+    "graceSec": 1,
+    "waitSec": 0,
+    "hardCapSec": 20,
+    "mode": "WaitAll",
+    "seconds": 6.9
+  },
+  "expected": {
+    "u2x": 1
+  },
+  "range": {
+    "tx_us": {
+      "Max": 100,
+      "Min": 80
+    },
+    "ubrr": {
+      "Max": 17,
+      "Min": 16
+    },
+    "err_p100": {
+      "Max": 250,
+      "Min": 0
+    }
+  },
+  "info": [
+    "lb_ok",
+    "lb_val"
+  ],
+  "actual": {
+    "lb_ok": 0,
+    "err_p100": 212,
+    "u2x": 1,
+    "lb_val": 0,
+    "tx_us": 85,
+    "ubrr": 16
+  },
+  "pass": true,
+  "details": "u2x=1, tx_us=85, ubrr=16, err_p100=212, lb_ok=0(info), lb_val=0(info)",
+  "requires": null,
+  "notes": "115200 @16M: UBRR=16 U2X=1 err~2.12%; TX без джампера PASS; lb_ok/lb_val=1/165 с джампером D0-D1 (СНЯТЬ перед прошивкой!)",
+  "logs": {
+    "compile": "compile.txt",
+    "monitor": "monitor.txt",
+    "upload": "upload.txt"
+  }
+}

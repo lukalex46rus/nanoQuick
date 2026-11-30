@@ -1,0 +1,1284 @@
+{
+  "timestamp": "2026-11-30T22:28:23.4699952+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "spec_file": "bench-spec.psd1",
+  "benches": [
+    {
+      "bench": "bench_adc_base",
+      "timestamp": "2026-11-30T22:19:47.3628303+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1802,
+      "sram": 228,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.5
+      },
+      "expected": null,
+      "range": {
+        "us_fast": {
+          "Max": 18,
+          "Min": 12
+        },
+        "gnd_f": {
+          "Max": 3,
+          "Min": 0
+        },
+        "bg_f": {
+          "Max": 250,
+          "Min": 200
+        },
+        "gnd_s": {
+          "Max": 3,
+          "Min": 0
+        },
+        "bg_s": {
+          "Max": 250,
+          "Min": 200
+        },
+        "us_slow": {
+          "Max": 112,
+          "Min": 100
+        }
+      },
+      "info": null,
+      "actual": {
+        "bg_f": 239,
+        "bg_s": 240,
+        "us_slow": 104,
+        "us_fast": 16,
+        "gnd_f": 0,
+        "gnd_s": 0
+      },
+      "pass": true,
+      "details": "us_fast=16, gnd_f=0, bg_f=239, gnd_s=0, bg_s=240, us_slow=104",
+      "requires": null,
+      "notes": "us_slow ~104..110; us_fast ~13..16; bg ~225 при AVcc 5V",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_adc_decimate",
+      "timestamp": "2026-11-30T22:20:02.8443438+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 2210,
+      "sram": 281,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 9.2
+      },
+      "expected": null,
+      "range": {
+        "dec_min": {
+          "Max": 985,
+          "Min": 920
+        },
+        "dec_max": {
+          "Max": 985,
+          "Min": 920
+        },
+        "raw_max": {
+          "Max": 245,
+          "Min": 230
+        },
+        "raw_min": {
+          "Max": 245,
+          "Min": 230
+        },
+        "avg_max": {
+          "Max": 245,
+          "Min": 230
+        },
+        "avg_min": {
+          "Max": 245,
+          "Min": 230
+        }
+      },
+      "info": [
+        "raw_spread",
+        "dec_spread",
+        "dec_count"
+      ],
+      "actual": {
+        "avg_min": 237,
+        "raw_spread": 7,
+        "raw_min": 235,
+        "avg_max": 239,
+        "dec_max": 959,
+        "dec_spread": 8,
+        "dec_min": 951,
+        "raw_max": 242,
+        "dec_count": 279
+      },
+      "pass": true,
+      "details": "dec_min=951, dec_max=959, raw_max=242, raw_min=235, avg_max=239, avg_min=237, raw_spread=7(info), dec_spread=8(info), dec_count=279(info)",
+      "requires": null,
+      "notes": "dec_min ~955 (про-тир, 12-bit); avg_min ~238 (средний, 10-bit)",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_adc_stream",
+      "timestamp": "2026-11-30T22:20:19.9409033+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1790,
+      "sram": 229,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 8.6
+      },
+      "expected": null,
+      "range": {
+        "per_us": {
+          "Max": 120,
+          "Min": 105
+        },
+        "last": {
+          "Max": 250,
+          "Min": 200
+        },
+        "samples": {
+          "Max": 9300,
+          "Min": 8500
+        }
+      },
+      "info": [
+        "missed"
+      ],
+      "actual": {
+        "expect": 8928,
+        "missed": 0,
+        "per_us": 112,
+        "last": 239,
+        "samples": 8928
+      },
+      "pass": true,
+      "details": "per_us=112, last=239, samples=8928, missed=0(info)",
+      "requires": null,
+      "notes": "missed — информационно (0 идеально, >0 допустимо)",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_atomic",
+      "timestamp": "2026-11-30T22:20:36.3765074+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1300,
+      "sram": 206,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.0
+      },
+      "expected": {
+        "r8": 165,
+        "mono": 1,
+        "r32": 3735928559,
+        "enum_rt": 2
+      },
+      "range": null,
+      "info": null,
+      "actual": {
+        "mono": 1,
+        "r8": 165,
+        "enum_rt": 2,
+        "r32": 3735928559
+      },
+      "pass": true,
+      "details": "r8=165, mono=1, r32=3735928559, enum_rt=2",
+      "requires": null,
+      "notes": "r32 = 0xDEADBEEF; static_assert trait — сборка = pass",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_deadline",
+      "timestamp": "2026-11-30T22:20:51.0378256+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 3026,
+      "sram": 232,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.6
+      },
+      "expected": null,
+      "range": {
+        "sd_100us": {
+          "Max": 108,
+          "Min": 96
+        },
+        "dl_10ms_us": {
+          "Max": 10100,
+          "Min": 9900
+        },
+        "sd_65535us": {
+          "Max": 67000,
+          "Min": 64000
+        },
+        "sd_5us_up": {
+          "Max": 16,
+          "Min": 4
+        }
+      },
+      "info": null,
+      "actual": {
+        "sd_100us": 100,
+        "sd_65535us": 65532,
+        "dl_10ms_us": 10000,
+        "sd_5us_up": 8,
+        "left_1ms": 99
+      },
+      "pass": true,
+      "details": "sd_100us=100, dl_10ms_us=10000, sd_65535us=65532, sd_5us_up=8",
+      "requires": null,
+      "notes": "sd_5us_up ~8 (округление вверх); sd_65535us ~65536 — B1 защита от wrap us_+3 (16-bit баг -> ~0)",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_debounce",
+      "timestamp": "2026-11-30T22:21:08.4216755+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1822,
+      "sram": 265,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 8.1
+      },
+      "expected": {
+        "clean_rose": 1,
+        "bounce_fell": 1,
+        "glitch_rose": 0,
+        "bounce_rose": 1,
+        "clean_fell": 1,
+        "stable_end": 0
+      },
+      "range": null,
+      "info": null,
+      "actual": {
+        "clean_fell": 1,
+        "bounce_rose": 1,
+        "stable_end": 0,
+        "glitch_rose": 0,
+        "clean_rose": 1,
+        "bounce_fell": 1
+      },
+      "pass": true,
+      "details": "clean_rose=1, bounce_fell=1, glitch_rose=0, bounce_rose=1, clean_fell=1, stable_end=0",
+      "requires": null,
+      "notes": "синтетика, железо не нужно; дребезг 5×2мс подавлен MS=20; глюк 5мс не проходит",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_dfplayer",
+      "timestamp": "2026-11-30T22:21:25.7580905+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "COMPILE_FAIL",
+      "flash": -1,
+      "sram": -1,
+      "monitor": {
+        "waitSec": 0,
+        "seconds": 0,
+        "mode": "-",
+        "graceSec": 0,
+        "hardCapSec": 0
+      },
+      "expected": {
+        "bad_trk": 1,
+        "send_ok": 1,
+        "chk_fld": 65258,
+        "init_ok": 1,
+        "bad_vol": 1,
+        "bad_fld": 1,
+        "chk_vol": 65249,
+        "busy_idle": 0
+      },
+      "range": {
+        "frame_us": {
+          "Max": 13000,
+          "Min": 9000
+        },
+        "init_us": {
+          "Max": 540000,
+          "Min": 490000
+        }
+      },
+      "info": [
+        "busy_play",
+        "busy_stop"
+      ],
+      "actual": {},
+      "pass": null,
+      "details": "see D:\\DownLoads\\nanoQuick\\results\\2026-11-30_221947\\bench_dfplayer\\compile.txt",
+      "requires": "DFPlayer Mini: TX=D8 (через 1кОм), BUSY=D9, SD с 01/001.mp3",
+      "notes": "протокол+валидация PASS без модуля; busy_play/busy_stop и звук — с модулем (SD 01/001.mp3); BUSY не подключён — подтянуть к VCC",
+      "logs": {
+        "compile": "compile.txt"
+      }
+    },
+    {
+      "bench": "bench_gpio",
+      "timestamp": "2026-11-30T22:21:28.2522531+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "VISUAL",
+      "flash": 604,
+      "sram": 142,
+      "monitor": {
+        "waitSec": 0,
+        "seconds": 0,
+        "mode": "Visual",
+        "graceSec": 1,
+        "hardCapSec": 20
+      },
+      "expected": null,
+      "range": null,
+      "info": null,
+      "actual": {},
+      "pass": null,
+      "details": "visual check",
+      "requires": null,
+      "notes": "LED D13 мигает; результат визуальный",
+      "logs": {
+        "compile": "compile.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_hd44780",
+      "timestamp": "2026-11-30T22:21:35.7682582+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 2714,
+      "sram": 264,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.2
+      },
+      "expected": null,
+      "range": {
+        "clear_us": {
+          "Max": 2400,
+          "Min": 1900
+        },
+        "cmd_us": {
+          "Max": 120,
+          "Min": 40
+        },
+        "init_us": {
+          "Max": 65000,
+          "Min": 45000
+        }
+      },
+      "info": [
+        "visual"
+      ],
+      "actual": {
+        "cmd_us": 76,
+        "clear_us": 2044,
+        "visual": 1,
+        "init_us": 53244
+      },
+      "pass": true,
+      "details": "clear_us=2044, cmd_us=76, init_us=53244, visual=1(info)",
+      "requires": "LCD HD44780 20x4: RS=D2 EN=D3 D4=D4 D5=D5 D6=D6 D7=D7, RW=GND",
+      "notes": "UART-часть проверяет тайминги; текст на 4 строках — визуально. RW=GND обязателен (write-only)",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_i2c_reg",
+      "timestamp": "2026-11-30T22:21:52.4878082+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "FAIL",
+      "flash": 2318,
+      "sram": 234,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.1
+      },
+      "expected": {
+        "ping": 1,
+        "wrFF": 1,
+        "rdFF": 1,
+        "val00": 0,
+        "valFF": 255,
+        "rd00": 1,
+        "wr00": 1
+      },
+      "range": null,
+      "info": null,
+      "actual": {
+        "ping": 0,
+        "val00": 0,
+        "rd00": 0,
+        "wrFF": 0,
+        "rdFF": 0,
+        "wr00": 0,
+        "valFF": 0
+      },
+      "pass": false,
+      "details": "ping=0(exp=1), wrFF=0(exp=1), rdFF=0(exp=1), val00=0, valFF=0(exp=255), rd00=0(exp=1), wr00=0(exp=1)",
+      "requires": "MCP23017 @0x26 (A2/A1/A0=110)",
+      "notes": "MCP23017 @0x26; valFF=255 (IODIRA=0xFF)",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_i2c_rw",
+      "timestamp": "2026-11-30T22:22:07.4481359+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "FAIL",
+      "flash": 2066,
+      "sram": 230,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.3
+      },
+      "expected": {
+        "wr00": 1,
+        "rd00": 1,
+        "val00": 0,
+        "wrFF": 1,
+        "rdFF": 1
+      },
+      "range": null,
+      "info": [
+        "valFF"
+      ],
+      "actual": {
+        "val00": 170,
+        "rdFF": 0,
+        "rd00": 0,
+        "wrFF": 0,
+        "wr00": 0,
+        "valFF": 170
+      },
+      "pass": false,
+      "details": "wr00=0(exp=1), rd00=0(exp=1), val00=170(exp=0), wrFF=0(exp=1), rdFF=0(exp=1), valFF=170(info)",
+      "requires": "MCP23017 @0x26 (A2/A1/A0=110)",
+      "notes": "pointer-less read: val00=0; valFF — информационно",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_i2c",
+      "timestamp": "2026-11-30T22:22:22.5530121+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 2028,
+      "sram": 206,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.0
+      },
+      "expected": {
+        "TWBR": 72
+      },
+      "range": null,
+      "info": [
+        "ack",
+        "first",
+        "us"
+      ],
+      "actual": {
+        "TWBR": 72,
+        "ack": 0,
+        "first": 255,
+        "us": 13544
+      },
+      "pass": true,
+      "details": "TWBR=72, ack=0(info), first=255(info), us=13544(info)",
+      "requires": "MCP23017 @0x26 (A2/A1/A0=110) or other I2C device",
+      "notes": "ack>=1 при устройстве; ack=0 = MCP не подключён (стенд), не баг кода; first=0x26=38",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_mcp23017",
+      "timestamp": "2026-11-30T22:22:37.3475329+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "FAIL",
+      "flash": 2630,
+      "sram": 284,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.8
+      },
+      "expected": {
+        "zero_ok": 1,
+        "back_pu": 255,
+        "init_ok": 1,
+        "wr_ok": 1,
+        "back_in": 1,
+        "olat_val": 43981,
+        "dir_ok": 1,
+        "back_dir": 255
+      },
+      "range": {
+        "pu_read": {
+          "Max": 65535,
+          "Min": 65000
+        }
+      },
+      "info": [
+        "gpio_val"
+      ],
+      "actual": {
+        "pu_read": 0,
+        "dir_ok": 0,
+        "olat_val": 0,
+        "zero_ok": 0,
+        "wr_ok": 0,
+        "gpio_val": 0,
+        "back_dir": 0,
+        "back_pu": 0,
+        "init_ok": 0,
+        "back_in": 0
+      },
+      "pass": false,
+      "details": "zero_ok=0(exp=1), back_pu=0(exp=255), init_ok=0(exp=1), wr_ok=0(exp=1), back_in=0(exp=1), olat_val=0(exp=43981), dir_ok=0(exp=1), back_dir=0(exp=255), pu_read=0(out 65000..65535), gpio_val=0(info)",
+      "requires": "MCP23017 @0x26 (A2/A1/A0=110)",
+      "notes": "100 кГц; pu_read Range (обвес); olat_val — защёлка (детерминированно); gpio_val=OLAT только без нагрузки; init не сбрасывает OLAT — бенч делает write16(0) перед финальным init",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_mcu",
+      "timestamp": "2026-11-30T22:22:54.7314082+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1054,
+      "sram": 234,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 6.9
+      },
+      "expected": {
+        "out_before": 0,
+        "pull_before": 1,
+        "out_after": 1,
+        "mask_keep": 2,
+        "pull_after": 0
+      },
+      "range": null,
+      "info": null,
+      "actual": {
+        "pull_after": 0,
+        "mask_keep": 2,
+        "pull_before": 1,
+        "out_after": 1,
+        "out_before": 0
+      },
+      "pass": true,
+      "details": "out_before=0, pull_before=1, out_after=1, mask_keep=2, pull_after=0",
+      "requires": null,
+      "notes": "читаем PORTB (защёлку), не PINB: синхронизатор PINx отстаёт 0.5..1.5 такта",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_micros_confirm",
+      "timestamp": "2026-11-30T22:23:10.8257804+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 2004,
+      "sram": 226,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 10,
+        "mode": "WaitAll",
+        "seconds": 7.2
+      },
+      "expected": null,
+      "range": {
+        "span_dif": {
+          "Max": 5,
+          "Min": -5
+        }
+      },
+      "info": null,
+      "actual": {
+        "ours_1k": 1140,
+        "span_our": 100016,
+        "span_dif": 4,
+        "span_cor": 100012,
+        "core_1k": 3472
+      },
+      "pass": true,
+      "details": "span_dif=4",
+      "requires": null,
+      "notes": "span_dif ~0; ours_1k < core_1k",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_pin_init",
+      "timestamp": "2026-11-30T22:23:25.7999676+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1106,
+      "sram": 252,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.5
+      },
+      "expected": {
+        "tog_read": 0,
+        "portB_aft": 2,
+        "portB_bef": 2,
+        "out_high": 1,
+        "ddrB_aft": 1,
+        "ddrB_bef": 0,
+        "pull_read": 1
+      },
+      "range": null,
+      "info": null,
+      "actual": {
+        "ddrB_bef": 0,
+        "portB_bef": 2,
+        "out_high": 1,
+        "tog_read": 0,
+        "ddrB_aft": 1,
+        "pull_read": 1,
+        "portB_aft": 2
+      },
+      "pass": true,
+      "details": "tog_read=0, portB_aft=2, portB_bef=2, out_high=1, ddrB_aft=1, ddrB_bef=0, pull_read=1",
+      "requires": null,
+      "notes": "маски 0x03 в бенче: PB5/D13 трогает bootloader; PORTB-защёлка не PINB (синхронизатор)",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_platform",
+      "timestamp": "2026-11-30T22:23:42.450487+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1102,
+      "sram": 204,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 6.6
+      },
+      "expected": {
+        "chip": 328,
+        "sz_res": 3,
+        "sz_stat": 1
+      },
+      "range": null,
+      "info": null,
+      "actual": {
+        "chip": 328,
+        "sz_stat": 1,
+        "sz_res": 3,
+        "f_cpu": 16000000
+      },
+      "pass": true,
+      "details": "chip=328, sz_res=3, sz_stat=1",
+      "requires": null,
+      "notes": "chip=328 для 328P; f_cpu=16000000 (5V) или 8000000 (3.3V)",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_probe",
+      "timestamp": "2026-11-30T22:23:56.7934155+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1604,
+      "sram": 274,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 60,
+        "hardCapSec": 20,
+        "mode": "WaitSec",
+        "seconds": 60.4
+      },
+      "expected": {
+        "TIMSK2": 2,
+        "TCCR2B": 4,
+        "TCCR2A": 2,
+        "OCR2A": 249,
+        "OCR2B": 0
+      },
+      "range": {
+        "delta": {
+          "Max": 1010,
+          "Min": 990
+        },
+        "TIFR2": {
+          "Max": 4,
+          "Min": 0
+        }
+      },
+      "info": null,
+      "actual": {
+        "delta": 1000,
+        "TIMSK2": 2,
+        "OCR2A": 249,
+        "TCCR2A": 2,
+        "core_ms": 55091,
+        "TCCR2B": 4,
+        "OCR2B": 0,
+        "TIFR2": 4,
+        "counter": 55092
+      },
+      "pass": true,
+      "details": "TIMSK2=2, TCCR2B=4, TCCR2A=2, OCR2A=249, OCR2B=0, delta=1000, TIFR2=4",
+      "requires": null,
+      "notes": "60 с; парсер берёт последний delta; TIFR2: OCF2B допустим (OCR2B=0 от core)",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_rms",
+      "timestamp": "2026-11-30T22:25:04.9194293+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 2180,
+      "sram": 243,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.6
+      },
+      "expected": {
+        "synth_const": 239,
+        "synth_alt": 254,
+        "isqrt_65000": 254,
+        "isqrt_max": 65535
+      },
+      "range": {
+        "real_rms": {
+          "Max": 250,
+          "Min": 200
+        }
+      },
+      "info": null,
+      "actual": {
+        "synth_alt": 254,
+        "isqrt_max": 65535,
+        "synth_const": 239,
+        "real_rms": 238,
+        "isqrt_65000": 254
+      },
+      "pass": true,
+      "details": "synth_const=239, synth_alt=254, isqrt_65000=254, isqrt_max=65535, real_rms=238",
+      "requires": null,
+      "notes": "synth_const=239 (DC), synth_alt=254 (sqrt(65000)); real_rms ~239",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_softuart",
+      "timestamp": "2026-11-30T22:25:20.4460412+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "FAIL",
+      "flash": 1926,
+      "sram": 212,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 21.4
+      },
+      "expected": {
+        "rx_val": 165,
+        "pat_ok": 1,
+        "rx_ok": 1
+      },
+      "range": {
+        "tx_us": {
+          "Max": 1150,
+          "Min": 950
+        }
+      },
+      "info": null,
+      "actual": {
+        "tx_us": null,
+        "rx_val": null,
+        "pat_ok": null,
+        "rx_ok": null
+      },
+      "pass": false,
+      "details": "rx_val=MISSING(exp=165), pat_ok=MISSING(exp=1), rx_ok=MISSING(exp=1), tx_us=MISSING(range=950..1150)",
+      "requires": "jumper D1-D3 (hardware TX -> soft RX); ставить ПОСЛЕ прошивки",
+      "notes": "TX-часть (tx_us) без джампера; RX требует асинхронный источник — SoftTx->SoftRx невозможен (put блокирует на весь байт)",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_spi",
+      "timestamp": "2026-11-30T22:25:51.2329978+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1696,
+      "sram": 218,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 6.6
+      },
+      "expected": {
+        "SPCR4": 80,
+        "SPSR4": 0
+      },
+      "range": null,
+      "info": [
+        "us_4",
+        "us_2",
+        "rx4",
+        "rx2"
+      ],
+      "actual": {
+        "us_2": 1,
+        "rx4": 0,
+        "us_4": 3,
+        "rx2": 0,
+        "SPCR4": 80,
+        "SPSR4": 0
+      },
+      "pass": true,
+      "details": "SPCR4=80, SPSR4=0, us_4=3(info), us_2=1(info), rx4=0(info), rx2=0(info)",
+      "requires": "jumper D11-D12 (MOSI-MISO loopback)",
+      "notes": "rx4=165, rx2=60 — только с джампером D11–D12; без него — плавающий/0",
+      "logs": {
+        "nm": "nm_bench_spi.txt",
+        "upload": "upload.txt",
+        "monitor": "monitor.txt",
+        "compile": "compile.txt"
+      }
+    },
+    {
+      "bench": "bench_status",
+      "timestamp": "2026-11-30T22:26:05.6114681+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1206,
+      "sram": 264,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.2
+      },
+      "expected": {
+        "ok_ok": 1,
+        "size_status": 1,
+        "size_res16": 3,
+        "r_ok_val": 1234,
+        "err_ok": 0,
+        "r_ok_ok": 1,
+        "r_er_ok": 0
+      },
+      "range": null,
+      "info": null,
+      "actual": {
+        "err_ok": 0,
+        "r_ok_ok": 1,
+        "r_ok_val": 1234,
+        "r_er_ok": 0,
+        "size_res16": 3,
+        "ok_ok": 1,
+        "size_status": 1
+      },
+      "pass": true,
+      "details": "ok_ok=1, size_status=1, size_res16=3, r_ok_val=1234, err_ok=0, r_ok_ok=1, r_er_ok=0",
+      "requires": null,
+      "notes": "static_assert на сборке — если не собралось, бенч не запустится",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_subnow",
+      "timestamp": "2026-11-30T22:26:20.3438172+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1478,
+      "sram": 202,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 6.5
+      },
+      "expected": {
+        "us_1000": 250
+      },
+      "range": {
+        "step_1ms": {
+          "Max": 260,
+          "Min": 248
+        },
+        "step_100us": {
+          "Max": 30,
+          "Min": 24
+        }
+      },
+      "info": null,
+      "actual": {
+        "step_1ms": 252,
+        "step_100us": 27,
+        "us_1000": 250
+      },
+      "pass": true,
+      "details": "us_1000=250, step_1ms=252, step_100us=27",
+      "requires": null,
+      "notes": "16 МГц; us(1000)=250 точно; шаги времени — Range (jitter). 8 МГц: править под плату",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_tick_confirm",
+      "timestamp": "2026-11-30T22:26:34.4562088+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1812,
+      "sram": 260,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 60,
+        "hardCapSec": 20,
+        "mode": "WaitSec",
+        "seconds": 60.3
+      },
+      "expected": {
+        "TCCR2A": 2,
+        "TCCR2B": 4,
+        "TIMSK2": 2,
+        "OCR2A": 249
+      },
+      "range": {
+        "diff": {
+          "Max": 2,
+          "Min": -2
+        }
+      },
+      "info": null,
+      "actual": {
+        "counter": 55084,
+        "TIMSK2": 2,
+        "OCR2A": 249,
+        "TCCR2A": 2,
+        "core_ms": 55083,
+        "TCCR2B": 4,
+        "diff": 1
+      },
+      "pass": true,
+      "details": "TCCR2A=2, TCCR2B=4, TIMSK2=2, OCR2A=249, diff=1",
+      "requires": null,
+      "notes": "60 с — дрейф counter vs millis(); парсер берёт последний diff",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_tick",
+      "timestamp": "2026-11-30T22:27:42.6312386+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "VISUAL",
+      "flash": 868,
+      "sram": 150,
+      "monitor": {
+        "waitSec": 0,
+        "seconds": 0,
+        "mode": "Visual",
+        "graceSec": 1,
+        "hardCapSec": 20
+      },
+      "expected": null,
+      "range": null,
+      "info": null,
+      "actual": {},
+      "pass": null,
+      "details": "visual check",
+      "requires": null,
+      "notes": "toggle D8 — меандр 500 Гц; результат только осциллографом",
+      "logs": {
+        "compile": "compile.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_uart",
+      "timestamp": "2026-11-30T22:27:50.0754355+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "PASS",
+      "flash": 1994,
+      "sram": 236,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 6.9
+      },
+      "expected": {
+        "u2x": 1
+      },
+      "range": {
+        "tx_us": {
+          "Max": 100,
+          "Min": 80
+        },
+        "ubrr": {
+          "Max": 17,
+          "Min": 16
+        },
+        "err_p100": {
+          "Max": 250,
+          "Min": 0
+        }
+      },
+      "info": [
+        "lb_ok",
+        "lb_val"
+      ],
+      "actual": {
+        "lb_ok": 0,
+        "err_p100": 212,
+        "u2x": 1,
+        "lb_val": 0,
+        "tx_us": 85,
+        "ubrr": 16
+      },
+      "pass": true,
+      "details": "u2x=1, tx_us=85, ubrr=16, err_p100=212, lb_ok=0(info), lb_val=0(info)",
+      "requires": null,
+      "notes": "115200 @16M: UBRR=16 U2X=1 err~2.12%; TX без джампера PASS; lb_ok/lb_val=1/165 с джампером D0-D1 (СНЯТЬ перед прошивкой!)",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    },
+    {
+      "bench": "bench_wait",
+      "timestamp": "2026-11-30T22:28:06.302175+03:00",
+      "commit": "nogit",
+      "fqbn": "arduino:avr:nano:cpu=atmega328old",
+      "port": "COM3",
+      "status": "FAIL",
+      "flash": 2956,
+      "sram": 218,
+      "monitor": {
+        "graceSec": 1,
+        "waitSec": 0,
+        "hardCapSec": 20,
+        "mode": "WaitAll",
+        "seconds": 7.4
+      },
+      "expected": null,
+      "range": {
+        "ms_2": {
+          "Max": 2060,
+          "Min": 1980
+        },
+        "us_50": {
+          "Max": 60,
+          "Min": 48
+        },
+        "ms_40": {
+          "Max": 40200,
+          "Min": 39900
+        },
+        "ms_rt_10": {
+          "Max": 10150,
+          "Min": 9950
+        },
+        "us_200": {
+          "Max": 216,
+          "Min": 196
+        }
+      },
+      "info": null,
+      "actual": {
+        "us_200": 208,
+        "ms_2": 2028,
+        "us_50": 56,
+        "ms_40": 40400,
+        "ms_rt_10": 10108
+      },
+      "pass": false,
+      "details": "ms_2=2028, us_50=56, ms_40=40400(out 39900..40200), ms_rt_10=10108, us_200=208",
+      "requires": null,
+      "notes": "16 МГц; us compile-time точный; ms +0.03%% цикл; jitter от Tick ISR до ~10мкс; @8M те же значения",
+      "logs": {
+        "compile": "compile.txt",
+        "monitor": "monitor.txt",
+        "upload": "upload.txt"
+      }
+    }
+  ]
+}
