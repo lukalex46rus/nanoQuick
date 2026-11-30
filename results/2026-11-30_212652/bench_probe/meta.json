@@ -1,0 +1,55 @@
+{
+  "bench": "bench_probe",
+  "timestamp": "2026-11-30T21:29:42.9364835+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "status": "PASS",
+  "flash": 1604,
+  "sram": 274,
+  "monitor": {
+    "graceSec": 1,
+    "waitSec": 60,
+    "hardCapSec": 20,
+    "mode": "WaitSec",
+    "seconds": 60.3
+  },
+  "expected": {
+    "TIMSK2": 2,
+    "TCCR2B": 4,
+    "TCCR2A": 2,
+    "OCR2A": 249,
+    "OCR2B": 0
+  },
+  "range": {
+    "delta": {
+      "Max": 1010,
+      "Min": 990
+    },
+    "TIFR2": {
+      "Max": 4,
+      "Min": 0
+    }
+  },
+  "info": null,
+  "actual": {
+    "delta": 1000,
+    "TIMSK2": 2,
+    "OCR2A": 249,
+    "TCCR2A": 2,
+    "core_ms": 55091,
+    "TCCR2B": 4,
+    "OCR2B": 0,
+    "TIFR2": 4,
+    "counter": 55092
+  },
+  "pass": true,
+  "details": "TIMSK2=2, TCCR2B=4, TCCR2A=2, OCR2A=249, OCR2B=0, delta=1000, TIFR2=4",
+  "requires": null,
+  "notes": "60 с; парсер берёт последний delta; TIFR2: OCF2B допустим (OCR2B=0 от core)",
+  "logs": {
+    "compile": "compile.txt",
+    "monitor": "monitor.txt",
+    "upload": "upload.txt"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "bench": "bench_mcp23017",
+  "timestamp": "2026-11-30T21:29:04.8499028+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "status": "COMPILE_FAIL",
+  "flash": -1,
+  "sram": -1,
+  "monitor": {
+    "waitSec": 0,
+    "seconds": 0,
+    "mode": "-",
+    "graceSec": 0,
+    "hardCapSec": 0
+  },
+  "expected": {
+    "zero_ok": 1,
+    "back_pu": 255,
+    "init_ok": 1,
+    "wr_ok": 1,
+    "back_in": 1,
+    "olat_val": 43981,
+    "dir_ok": 1,
+    "back_dir": 255
+  },
+  "range": {
+    "pu_read": {
+      "Max": 65535,
+      "Min": 65000
+    }
+  },
+  "info": [
+    "gpio_val"
+  ],
+  "actual": {},
+  "pass": null,
+  "details": "see D:\\DownLoads\\nanoQuick\\results\\2026-11-30_212652\\bench_mcp23017\\compile.txt",
+  "requires": "MCP23017 @0x26 (A2/A1/A0=110)",
+  "notes": "100 кГц; pu_read Range (обвес); olat_val — защёлка (детерминированно); gpio_val=OLAT только без нагрузки; init не сбрасывает OLAT — бенч делает write16(0) перед финальным init",
+  "logs": {
+    "compile": "compile.txt"
+  }
+}

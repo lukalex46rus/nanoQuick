@@ -1,0 +1,48 @@
+{
+  "bench": "bench_tick_confirm",
+  "timestamp": "2026-11-30T21:31:59.3809109+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "status": "PASS",
+  "flash": 1812,
+  "sram": 260,
+  "monitor": {
+    "graceSec": 1,
+    "waitSec": 60,
+    "hardCapSec": 20,
+    "mode": "WaitSec",
+    "seconds": 60.4
+  },
+  "expected": {
+    "TCCR2A": 2,
+    "TCCR2B": 4,
+    "TIMSK2": 2,
+    "OCR2A": 249
+  },
+  "range": {
+    "diff": {
+      "Max": 2,
+      "Min": -2
+    }
+  },
+  "info": null,
+  "actual": {
+    "counter": 55084,
+    "TIMSK2": 2,
+    "OCR2A": 249,
+    "TCCR2A": 2,
+    "core_ms": 55083,
+    "TCCR2B": 4,
+    "diff": 1
+  },
+  "pass": true,
+  "details": "TCCR2A=2, TCCR2B=4, TIMSK2=2, OCR2A=249, diff=1",
+  "requires": null,
+  "notes": "60 с — дрейф counter vs millis(); парсер берёт последний diff",
+  "logs": {
+    "compile": "compile.txt",
+    "monitor": "monitor.txt",
+    "upload": "upload.txt"
+  }
+}

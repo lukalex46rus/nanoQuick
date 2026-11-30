@@ -1,41 +1,41 @@
 <#
 .SYNOPSIS
-  РЎР±РѕСЂРєР°/РїСЂРѕС€РёРІРєР°/РјРѕРЅРёС‚РѕСЂРёРЅРі Р±РµРЅС‡РµР№ nanoQuick.
-  Р‘РµР· -Bench вЂ” РёРЅС‚РµСЂР°РєС‚РёРІРЅС‹Р№ РІС‹Р±РѕСЂ. -Bench All вЂ” РІСЃРµ Auto + РїРѕРґС‚РІРµСЂР¶РґРµРЅРёРµ Requires.
-  Р РµР·СѓР»СЊС‚Р°С‚С‹: results/<stamp>/<bench>/ (meta.json, monitor.txt, compile.txt, upload.txt[, nm.txt])
-              results/<stamp>/summary.md (РіР»Р°Р·Р°), run.json (РјР°С€РёРЅР°, СЃРІРѕРґРЅС‹Р№).
+  Сборка/прошивка/мониторинг бенчей nanoQuick.
+  Без -Bench — интерактивный выбор. -Bench All — все Auto + подтверждение Requires.
+  Результаты: results/<stamp>/<bench>/ (meta.json, monitor.txt, compile.txt, upload.txt[, nm.txt])
+              results/<stamp>/summary.md (глаза), run.json (машина, сводный).
 .PARAMETER Bench
-  РРјСЏ Р±РµРЅС‡Р° РёР»Рё All. Р‘РµР· РїР°СЂР°РјРµС‚СЂР° вЂ” РёРЅС‚РµСЂР°РєС‚РёРІ.
+  Имя бенча или All. Без параметра — интерактив.
 .PARAMETER Upload
-  РџСЂРѕС€РёС‚СЊ (С‚СЂРµР±СѓРµС‚ -Port).
+  Прошить (требует -Port).
 .PARAMETER Port
-  COM-РїРѕСЂС‚.
+  COM-порт.
 .PARAMETER Results
-  РљР°С‚Р°Р»РѕРі СЂРµР·СѓР»СЊС‚Р°С‚РѕРІ. РџРѕ СѓРјРѕР»С‡Р°РЅРёСЋ <root>/results/<stamp>.
+  Каталог результатов. По умолчанию <root>/results/<stamp>.
 .PARAMETER MonitorSec
-  РџРµСЂРµРѕРїСЂРµРґРµР»РёС‚СЊ WaitSec (СЂРµР¶РёРј WaitSec).
+  Переопределить WaitSec (режим WaitSec).
 .PARAMETER UploadTimeoutSec
-  РўР°Р№РјР°СѓС‚ РїСЂРѕС€РёРІРєРё (default 30). Bootloader РјРѕР¶РµС‚ РјРѕР»С‡Р°С‚СЊ вЂ” РЅРµ РІРёСЃРЅРµРј РІРµС‡РЅРѕ.
+  Таймаут прошивки (default 30). Bootloader может молчать — не виснем вечно.
 .PARAMETER Search
-  РЁР°Р±Р»РѕРЅ РїРѕРёСЃРєР° РїРѕ avr-nm.
+  Шаблон поиска по avr-nm.
 .PARAMETER Nm
-  РџСЂРёРЅСѓРґРёС‚РµР»СЊРЅС‹Р№ avr-nm (РёРЅР°С‡Рµ РїРѕ С„Р»Р°РіСѓ Nm РІ СЃРїРµРєРµ).
+  Принудительный avr-nm (иначе по флагу Nm в спеке).
 .PARAMETER Force
-  РџРµСЂРµСЃРѕР·РґР°С‚СЊ tmp/<bench>/.
+  Пересоздать tmp/<bench>/.
 .PARAMETER SkipMonitor
-  РўРѕР»СЊРєРѕ СЃРѕР±СЂР°С‚СЊ (BUILD_ONLY).
+  Только собрать (BUILD_ONLY).
 .PARAMETER Yes
-  РќРµ СЃРїСЂР°С€РёРІР°С‚СЊ Requires РІ -Bench All.
+  Не спрашивать Requires в -Bench All.
 .PARAMETER List
-  РџРѕРєР°Р·Р°С‚СЊ СЃРїРёСЃРѕРє Р±РµРЅС‡РµР№ Рё РІС‹Р№С‚Рё.
+  Показать список бенчей и выйти.
 .EXAMPLE
   .\run_bench.ps1 -List
   .\run_bench.ps1 -Bench All -Upload -Port COM3 -Yes
   .\run_bench.ps1 -Bench bench_spi -Upload -Port COM3 -Nm
 .NOTES
-  Fqbn: arduino:avr:nano:cpu=atmega328 (new bootloader) РёР»Рё cpu=atmega328old (old).
-  Р•СЃР»Рё UPLOAD_FAIL вЂ” РїСЂРѕРІРµСЂСЊ СЃРѕРѕС‚РІРµС‚СЃС‚РІРёРµ bootloader РїР»Р°С‚С‹ Рё cpu= РІ СЃРїРµРєРµ.
-  РЎРїРµРєР°: bench-spec.psd1 (Import-PowerShellDataFile С‚СЂРµР±СѓРµС‚ .psd1).
+  Fqbn: arduino:avr:nano:cpu=atmega328 (new bootloader) или cpu=atmega328old (old).
+  Если UPLOAD_FAIL — проверь соответствие bootloader платы и cpu= в спеке.
+  Спека: bench-spec.psd1 (Import-PowerShellDataFile требует .psd1).
 #>
 param(
     [string]$Bench,
@@ -52,7 +52,7 @@ param(
     [switch]$List
 )
 
-# ==== РљРѕРґРёСЂРѕРІРєРё ====
+# ==== Кодировки ====
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding           = [System.Text.Encoding]::UTF8
 try { chcp 65001 | Out-Null } catch {}
@@ -65,7 +65,7 @@ $tmpRoot   = Join-Path $root "tmp"
 $specPath  = Join-Path $root "bench-spec.psd1"
 $mcu       = "atmega328p"
 
-# ==== РџСЂРѕРІРµСЂРєР° РѕРєСЂСѓР¶РµРЅРёСЏ ====
+# ==== Проверка окружения ====
 function Assert-Tools {
     foreach ($t in @("arduino-cli", "avr-size", "avr-nm")) {
         if (-not (Get-Command $t -ErrorAction SilentlyContinue)) {
@@ -79,7 +79,7 @@ if (-not (Test-Path $benchRoot)) { throw "bench/ not found: $benchRoot" }
 if (-not (Test-Path $srcRoot))   { throw "src/ not found: $srcRoot" }
 if (-not (Test-Path $tmpRoot))   { New-Item -ItemType Directory -Path $tmpRoot | Out-Null }
 
-# ==== РЎРїРµРєР° ====
+# ==== Спека ====
 if (-not (Test-Path $specPath)) {
     $alt = Join-Path $root "bench-spec.ps1"
     if (Test-Path $alt) {
@@ -90,7 +90,7 @@ if (-not (Test-Path $specPath)) {
 $spec = Import-PowerShellDataFile $specPath
 $fqbn = if ($spec.Fqbn) { $spec.Fqbn } else { "arduino:avr:nano:cpu=atmega328" }
 
-# ==== Р РµР·СѓР»СЊС‚Р°С‚С‹ ====
+# ==== Результаты (ПУТЬ; не путать с $summaryRows — PowerShell регистронезависим) ====
 if (-not $Results) {
     $stamp   = Get-Date -Format "yyyy-MM-dd_HHmmss"
     $Results = Join-Path $root (Join-Path "results" $stamp)
@@ -128,7 +128,7 @@ function Prepare-WorkDir([string]$inoPath, [string]$benchName) {
     return @{ workDir=$workDir; buildDir=$buildDir; ino=$inoTarget }
 }
 
-# R1.2: РєРѕРјРїРёР»СЏС†РёСЏ + size; $quiet вЂ” С‚РёС…Рѕ РІ С„Р°Р№Р» (All) РёР»Рё Tee РІ РєРѕРЅСЃРѕР»СЊ (РѕРґРёРЅРѕС‡РЅС‹Р№).
+# R1.2: компиляция + size; $quiet — тихо в файл (All) или Tee в консоль (одиночный).
 function Invoke-Compile([string]$workDir, [string]$buildDir, [string]$logPath, [bool]$quiet) {
     if ($quiet) {
         & arduino-cli compile --fqbn $fqbn --build-path $buildDir $workDir 2>&1 |
@@ -184,7 +184,7 @@ function Invoke-Nm([string]$elf, [string]$outDir, [string]$benchName, [bool]$ena
     return $nmLog
 }
 
-# R2.2: WaitAll СЃ guard РЅР° РїСѓСЃС‚РѕР№ Patterns (Р¶РґС‘Рј hardCapSec, РЅРµ РјРіРЅРѕРІРµРЅРЅС‹Р№ break).
+# R2.2: WaitAll с guard на пустой Patterns (ждём hardCapSec, не мгновенный break).
 function Invoke-Monitor {
     param([string]$logPath, [string]$mode, [int]$hardCapSec, [int]$waitSec, [int]$graceSec, $patterns)
     if ($mode -eq "Visual") { return @{ mode="Visual"; seconds=0 } }
@@ -204,7 +204,7 @@ function Invoke-Monitor {
         $deadline = if ($useDuration) { (Get-Date).AddSeconds($waitSec + 10) } else { (Get-Date).AddSeconds($waitSec) }
         while (((Get-Date) -lt $deadline) -and (-not $p.HasExited)) { Start-Sleep -Milliseconds 200 }
     } elseif ($mode -eq "WaitAll") {
-        # Guard: РµСЃР»Рё Patterns РїСѓСЃС‚, Р¶РґС‘Рј hardCapSec (РЅРµ РјРіРЅРѕРІРµРЅРЅС‹Р№ break)
+        # Guard: если Patterns пуст, ждём hardCapSec (не мгновенный break)
         if (-not $patterns -or $patterns.Count -eq 0) {
             $deadline = (Get-Date).AddSeconds($hardCapSec)
             while (((Get-Date) -lt $deadline) -and (-not $p.HasExited)) { Start-Sleep -Milliseconds 200 }
@@ -229,7 +229,7 @@ function Invoke-Monitor {
     }
     if (-not $p.HasExited) { try { $p.Kill() } catch {} }
     $p.WaitForExit()
-    Start-Sleep -Milliseconds 150   # СЃР±СЂРѕСЃ Р±СѓС„РµСЂР° Р¤РЎ РїРµСЂРµРґ С‡С‚РµРЅРёРµРј
+    Start-Sleep -Milliseconds 150   # сброс буфера ФС перед чтением
     if (Test-Path $errPath) {
         $stderr = Get-Content $errPath -Raw
         Remove-Item $errPath -Force -ErrorAction SilentlyContinue
@@ -245,8 +245,8 @@ function Invoke-Monitor {
 function Parse-Monitor([string]$text, $patterns) {
     $vals = @{}
     foreach ($k in $patterns.Keys) {
-        # РџРћРЎР›Р•Р”РќР•Р• СЃРѕРІРїР°РґРµРЅРёРµ: РїРµСЂРёРѕРґРёС‡РµСЃРєРёРµ Р±РµРЅС‡Рё РїРµС‡Р°С‚Р°СЋС‚ СЃРµСЂРёСЋ,
-        # РїРµСЂРІР°СЏ РёС‚РµСЂР°С†РёСЏ РјРѕР¶РµС‚ РІРєР»СЋС‡Р°С‚СЊ РІСЂРµРјСЏ setup.
+        # ПОСЛЕДНЕЕ совпадение: периодические бенчи печатают серию,
+        # первая итерация может включать время setup.
         $ms = [regex]::Matches($text, $patterns[$k])
         if ($ms.Count -gt 0) { $vals[$k] = [int64]$ms[$ms.Count - 1].Groups[1].Value }
         else                 { $vals[$k] = $null }
@@ -280,12 +280,12 @@ function Test-Expected($actual, $expected, $range, $info) {
     return @{ pass=$pass; details=($details -join ", ") }
 }
 
-# ==== РЎРїРёСЃРѕРє Р±РµРЅС‡РµР№ ====
+# ==== Список бенчей ====
 $allBenches = Get-ChildItem $benchRoot -Filter "bench_*.ino" | Sort-Object Name | ForEach-Object { $_.BaseName }
 
 function Show-BenchList {
     Write-Host ""
-    Write-Host "Р”РѕСЃС‚СѓРїРЅС‹Рµ Р±РµРЅС‡Рё:" -ForegroundColor Yellow
+    Write-Host "Доступные бенчи:" -ForegroundColor Yellow
     for ($i = 0; $i -lt $allBenches.Count; $i++) {
         $b  = $allBenches[$i]
         $bs = $spec.Benches[$b]
@@ -300,12 +300,12 @@ function Show-BenchList {
 
 if ($List) { Show-BenchList; exit 0 }
 
-# ==== РРЅС‚РµСЂР°РєС‚РёРІРЅС‹Р№ РІС‹Р±РѕСЂ ====
+# ==== Интерактивный выбор ====
 if (-not $Bench) {
     Show-BenchList
     do {
-        $ans = (Read-Host "`nРљР°РєРѕР№ Р±РµРЅС‡? (РЅРѕРјРµСЂ, РёРјСЏ, all)").Trim()
-        if ($ans -match '^(all|РІСЃРµ)$') { $Bench = "All"; break }
+        $ans = (Read-Host "`nКакой бенч? (номер, имя, all)").Trim()
+        if ($ans -match '^(all|все)$') { $Bench = "All"; break }
         if ($ans -match '^\d+$') {
             $idx = [int]$ans - 1
             if ($idx -ge 0 -and $idx -lt $allBenches.Count) { $Bench = $allBenches[$idx]; break }
@@ -313,47 +313,35 @@ if (-not $Bench) {
             $m = $allBenches | Where-Object { $_ -eq $ans -or $_ -eq "bench_$ans" }
             if ($m) { $Bench = $m; break }
         }
-        Write-Host "РќРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ РІС‹Р±РѕСЂ." -ForegroundColor Red
+        Write-Host "Некорректный выбор." -ForegroundColor Red
     } while ($true)
 }
 
-if (-not $Search) {
-    $ans = (Read-Host "РЁР°Р±Р»РѕРЅ РїРѕРёСЃРєР° РїРѕ nm (Enter = РїСЂРѕРїСѓСЃС‚РёС‚СЊ)").Trim()
+# $Search спрашиваем только если он реально нужен: -Nm или есть бенчи с Nm=$true.
+# Иначе -Bench All блокировался бы на Read-Host без причины.
+$needSearch = $Nm -or ($allBenches | Where-Object { $spec.Benches[$_] -and $spec.Benches[$_].Nm })
+if (-not $Search -and $needSearch -and $Bench -ne "All") {
+    $ans = (Read-Host "Шаблон поиска по nm (Enter = пропустить)").Trim()
     if ($ans) { $Search = $ans }
 }
 
 $benches = if ($Bench -eq "All") { $allBenches } else { @($Bench) }
 
-# ==== РћСЃРЅРѕРІРЅРѕР№ С†РёРєР» ====
-$results = @()
+# ==== Основной цикл ====
+# ВАЖНО: $summaryRows, не $results. PowerShell регистронезависим:
+# $results == $Results (путь), перезапись ломает Join-Path.
+$summaryRows = @()
 
 foreach ($b in $benches) {
     $inoPath = Join-Path $benchRoot "$b.ino"
     if (-not (Test-Path $inoPath)) { Write-Warning "skip: $inoPath"; continue }
     $bs = $spec.Benches[$b]
-    if (-not $bs) { Write-Warning "no spec for $b вЂ” skip"; continue }
+    if (-not $bs) { Write-Warning "no spec for $b — skip"; continue }
 
-    # Requires РІ -Bench All
-    if ($Bench -eq "All" -and $bs.Requires -and -not $bs.Auto -and -not $Yes) {
-        Write-Host ""
-        Write-Host "  $b requires: $($bs.Requires)" -ForegroundColor Yellow
-        $ans = (Read-Host "  РЈСЃР»РѕРІРёРµ РІС‹РїРѕР»РЅРµРЅРѕ? (y/N/s=skip)").Trim().ToLower()
-        if ($ans -eq "s") {
-            $results += [pscustomobject]@{ bench=$b; status="SKIP"; flash=-1; sram=-1; mode="-"; seconds=0; details="manual skip"; notes=$bs.Notes; requires=$bs.Requires }
-            continue
-        }
-        if ($ans -ne "y") {
-            $results += [pscustomobject]@{ bench=$b; status="SKIP"; flash=-1; sram=-1; mode="-"; seconds=0; details="condition not met"; notes=$bs.Notes; requires=$bs.Requires }
-            continue
-        }
-    }
-
-    Write-Step $b
-    $w = Prepare-WorkDir $inoPath $b
     $benchResults = Join-Path $Results $b
     New-Item -ItemType Directory -Force -Path $benchResults | Out-Null
 
-    # Р”РµС„РѕР»С‚С‹ СЂРµР·СѓР»СЊС‚Р°С‚Р° (РІСЃРµ РїРѕР»СЏ РѕРїСЂРµРґРµР»РµРЅС‹ Р’РЎР•Р“Р”Рђ)
+    # Дефолтный $r (ordered) — определяем ДО Requires, чтобы писать meta.json и для SKIP.
     $r = [ordered]@{
         bench     = $b
         timestamp = (Get-Date).ToString("o")
@@ -375,8 +363,28 @@ foreach ($b in $benches) {
         logs      = @{}
     }
 
-    # --- РљРѕРјРїРёР»СЏС†РёСЏ (Р»РѕРі Р’РЎР•Р“Р”Рђ РІ results) ---
-    # All: С‚РёС…Рѕ РІ С„Р°Р№Р»; РѕРґРёРЅРѕС‡РЅС‹Р№: Tee РІ РєРѕРЅСЃРѕР»СЊ. РџСЂРё РѕС€РёР±РєРµ вЂ” tail-20 РІ РєРѕРЅСЃРѕР»СЊ.
+    # Requires в -Bench All
+    $skipReason = $null
+    if ($Bench -eq "All" -and $bs.Requires -and -not $bs.Auto -and -not $Yes) {
+        Write-Host ""
+        Write-Host "  $b requires: $($bs.Requires)" -ForegroundColor Yellow
+        $ans = (Read-Host "  Условие выполнено? (y/N/s=skip)").Trim().ToLower()
+        if ($ans -eq "s") { $skipReason = "manual skip" }
+        elseif ($ans -ne "y") { $skipReason = "condition not met" }
+    }
+    if ($skipReason) {
+        $r.status = "SKIP"; $r.details = $skipReason
+        $r | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $benchResults "meta.json") -Encoding UTF8
+        $summaryRows += [pscustomobject]@{ bench=$b; status=$r.status; flash=$r.flash; sram=$r.sram; mode="-"; seconds=0; details=$r.details; notes=$bs.Notes; requires=$bs.Requires }
+        Write-Host ("  SKIP: {0}" -f $skipReason) -ForegroundColor Yellow
+        continue
+    }
+
+    Write-Step $b
+    $w = Prepare-WorkDir $inoPath $b
+
+    # --- Компиляция (лог ВСЕГДА в results) ---
+    # All: тихо в файл; одиночный: Tee в консоль. При ошибке — tail-20 в консоль.
     $compileLog = Join-Path $benchResults "compile.txt"
     $compileQuiet = ($Bench -eq "All")
     $cmp = Invoke-Compile $w.workDir $w.buildDir $compileLog $compileQuiet
@@ -387,7 +395,7 @@ foreach ($b in $benches) {
         if ($compileQuiet) { Get-Content $compileLog -Tail 20 | Write-Host }
         $r.status = "COMPILE_FAIL"; $r.details = "see $compileLog"
         $r | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $benchResults "meta.json") -Encoding UTF8
-        $results += [pscustomobject]@{ bench=$b; status=$r.status; flash=$r.flash; sram=$r.sram; mode="-"; seconds=0; details=$r.details; notes=$bs.Notes; requires=$bs.Requires }
+        $summaryRows += [pscustomobject]@{ bench=$b; status=$r.status; flash=$r.flash; sram=$r.sram; mode="-"; seconds=0; details=$r.details; notes=$bs.Notes; requires=$bs.Requires }
         continue
     }
     Write-Host ("  flash={0} sram={1}" -f $r.flash, $r.sram)
@@ -398,7 +406,7 @@ foreach ($b in $benches) {
     $nmPath = Invoke-Nm $elf $benchResults $b $nmOn
     if ($nmPath) { $r.logs.nm = (Split-Path $nmPath -Leaf) }
 
-    # --- РњРѕРЅРёС‚РѕСЂ/РїСЂРѕС€РёРІРєР° ---
+    # --- Монитор/прошивка ---
     $mode = if ($bs.MonitorMode) { $bs.MonitorMode } else { "WaitAll" }
     $hardCap = if ($bs.HardCapSec) { [int]$bs.HardCapSec } else { [int]$spec.DefaultHardCapSec }
     $grace   = if ($bs.GraceSec)   { [int]$bs.GraceSec }   else { [int]$spec.DefaultGraceSec }
@@ -410,7 +418,7 @@ foreach ($b in $benches) {
         $r.status = "BUILD_ONLY"; $r.monitor.mode = "Skip"; $r.details = "compiled, no upload/monitor"
     } elseif ($mode -eq "Visual") {
         $r.status = "VISUAL"; $r.details = "visual check"
-        # Visual С‚РѕР¶Рµ РјРѕР¶РЅРѕ РїСЂРѕС€РёС‚СЊ РµСЃР»Рё -Upload
+        # Visual тоже можно прошить если -Upload
         if ($Upload -and $Port) {
             $hex = Join-Path $w.buildDir "$b.ino.hex"
             $uploadLog = Join-Path $benchResults "upload.txt"
@@ -456,12 +464,12 @@ foreach ($b in $benches) {
     $r | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $benchResults "meta.json") -Encoding UTF8
     $color = switch ($r.status) { "PASS" { "Green" } "FAIL" { "Red" } "COMPILE_FAIL" { "Red" } "UPLOAD_FAIL" { "Red" } default { "Yellow" } }
     Write-Host ("  {0}: {1}" -f $r.status, $r.details) -ForegroundColor $color
-    $results += [pscustomobject]@{ bench=$b; status=$r.status; flash=$r.flash; sram=$r.sram; mode=$r.monitor.mode; seconds=$r.monitor.seconds; details=$r.details; notes=$bs.Notes; requires=$bs.Requires }
+    $summaryRows += [pscustomobject]@{ bench=$b; status=$r.status; flash=$r.flash; sram=$r.sram; mode=$r.monitor.mode; seconds=$r.monitor.seconds; details=$r.details; notes=$bs.Notes; requires=$bs.Requires }
 }
 
 # ==== summary.md ====
 $lines = @()
-$lines += "# ResultsBench вЂ” $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+$lines += "# ResultsBench — $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 $lines += ""
 $lines += "- commit: ``$commit``"
 $lines += "- fqbn: ``$fqbn``"
@@ -469,13 +477,13 @@ $lines += "- port: ``$Port``"
 $lines += ""
 $lines += "| Bench | Status | Flash | SRAM | Mode | Sec | Details | Notes |"
 $lines += "|-------|--------|-------|------|------|-----|---------|-------|"
-foreach ($s in $results) {
+foreach ($s in $summaryRows) {
     $lines += ("| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {7} |" -f $s.bench, $s.status, $s.flash, $s.sram, $s.mode, $s.seconds, $s.details, $s.notes)
 }
 $summaryPath = Join-Path $Results "summary.md"
 $lines | Set-Content $summaryPath -Encoding UTF8
 
-# ==== run.json (СЃРІРѕРґРЅС‹Р№ РјР°С€РёРЅРЅС‹Р№) ====
+# ==== run.json (сводный машинный) ====
 $run = [ordered]@{
     timestamp = (Get-Date).ToString("o")
     commit    = $commit
@@ -495,6 +503,6 @@ $run | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $Results "run.json") -En
 Write-Host ""
 Write-Host "Summary: $summaryPath"
 Write-Host "Run JSON: $(Join-Path $Results 'run.json')"
-$passCount = ($results | Where-Object { $_.status -eq "PASS" }).Count
-$failCount = ($results | Where-Object { $_.status -in @("FAIL","COMPILE_FAIL","UPLOAD_FAIL","NO_HEX") }).Count
-Write-Host ("PASS={0} FAIL={1} TOTAL={2}" -f $passCount, $failCount, $results.Count)
+$passCount = ($summaryRows | Where-Object { $_.status -eq "PASS" }).Count
+$failCount = ($summaryRows | Where-Object { $_.status -in @("FAIL","COMPILE_FAIL","UPLOAD_FAIL","NO_HEX") }).Count
+Write-Host ("PASS={0} FAIL={1} TOTAL={2}" -f $passCount, $failCount, $summaryRows.Count)

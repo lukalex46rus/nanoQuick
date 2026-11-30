@@ -1,0 +1,37 @@
+{
+  "bench": "bench_softuart",
+  "timestamp": "2026-11-30T21:31:09.4798625+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "status": "COMPILE_FAIL",
+  "flash": -1,
+  "sram": -1,
+  "monitor": {
+    "waitSec": 0,
+    "seconds": 0,
+    "mode": "-",
+    "graceSec": 0,
+    "hardCapSec": 0
+  },
+  "expected": {
+    "rx_val": 165,
+    "pat_ok": 1,
+    "rx_ok": 1
+  },
+  "range": {
+    "tx_us": {
+      "Max": 1150,
+      "Min": 950
+    }
+  },
+  "info": null,
+  "actual": {},
+  "pass": null,
+  "details": "see D:\\DownLoads\\nanoQuick\\results\\2026-11-30_212652\\bench_softuart\\compile.txt",
+  "requires": "jumper D1-D3 (hardware TX -> soft RX); ставить ПОСЛЕ прошивки",
+  "notes": "TX-часть (tx_us) без джампера; RX требует асинхронный источник — SoftTx->SoftRx невозможен (put блокирует на весь байт)",
+  "logs": {
+    "compile": "compile.txt"
+  }
+}

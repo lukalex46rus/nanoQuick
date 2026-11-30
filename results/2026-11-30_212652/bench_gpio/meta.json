@@ -1,0 +1,29 @@
+{
+  "bench": "bench_gpio",
+  "timestamp": "2026-11-30T21:28:05.5244748+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "status": "VISUAL",
+  "flash": 604,
+  "sram": 142,
+  "monitor": {
+    "waitSec": 0,
+    "seconds": 0,
+    "mode": "Visual",
+    "graceSec": 1,
+    "hardCapSec": 20
+  },
+  "expected": null,
+  "range": null,
+  "info": null,
+  "actual": {},
+  "pass": null,
+  "details": "visual check",
+  "requires": null,
+  "notes": "LED D13 мигает; результат визуальный",
+  "logs": {
+    "compile": "compile.txt",
+    "upload": "upload.txt"
+  }
+}

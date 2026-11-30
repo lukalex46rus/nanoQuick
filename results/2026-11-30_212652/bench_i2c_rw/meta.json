@@ -1,0 +1,45 @@
+{
+  "bench": "bench_i2c_rw",
+  "timestamp": "2026-11-30T21:28:32.7279850+03:00",
+  "commit": "nogit",
+  "fqbn": "arduino:avr:nano:cpu=atmega328old",
+  "port": "COM3",
+  "status": "FAIL",
+  "flash": 2066,
+  "sram": 230,
+  "monitor": {
+    "graceSec": 1,
+    "waitSec": 0,
+    "hardCapSec": 20,
+    "mode": "WaitAll",
+    "seconds": 7.1
+  },
+  "expected": {
+    "wr00": 1,
+    "rd00": 1,
+    "val00": 0,
+    "wrFF": 1,
+    "rdFF": 1
+  },
+  "range": null,
+  "info": [
+    "valFF"
+  ],
+  "actual": {
+    "val00": 170,
+    "rdFF": 0,
+    "rd00": 0,
+    "wrFF": 0,
+    "wr00": 0,
+    "valFF": 170
+  },
+  "pass": false,
+  "details": "wr00=0(exp=1), rd00=0(exp=1), val00=170(exp=0), wrFF=0(exp=1), rdFF=0(exp=1), valFF=170(info)",
+  "requires": "MCP23017 @0x26 (A2/A1/A0=110)",
+  "notes": "pointer-less read: val00=0; valFF — информационно",
+  "logs": {
+    "compile": "compile.txt",
+    "monitor": "monitor.txt",
+    "upload": "upload.txt"
+  }
+}
