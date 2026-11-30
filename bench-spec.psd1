@@ -286,18 +286,18 @@
             MonitorMode = "WaitAll"
             HardCapSec  = 20
             GraceSec    = 1
-            Auto        = $true; Nm = $false
+            Auto        = $false
+            Nm          = $false
+            Requires    = "jumper D1-D3 (hardware TX -> soft RX); ставить ПОСЛЕ прошивки"
             Patterns = @{
                 tx_us  = 'tx_us\s*=\s*(\d+)'
-                lb_ok  = 'lb_ok\s*=\s*(\d+)'
-                lb_val = 'lb_val\s*=\s*(\d+)'
+                rx_ok  = 'rx_ok\s*=\s*(\d+)'
+                rx_val = 'rx_val\s*=\s*(\d+)'
                 pat_ok = 'pat_ok\s*=\s*(\d+)'
             }
-            Range = @{
-                tx_us = @{ Min = 950; Max = 1150 }   # ~1041 @9600/16M, допуск на overhead
-            }
-            Info = @("lb_ok", "lb_val", "pat_ok")
-            Notes = "TX без джампера PASS (tx_us); lb/pat — только с джампером D2-D3; калибровка TX_OVERHEAD по tx_us"
+            Range = @{ tx_us = @{ Min = 950; Max = 1150 } }
+            Expected = @{ rx_ok = 1; rx_val = 165; pat_ok = 1 }
+            Notes = "TX-часть (tx_us) без джампера; RX требует асинхронный источник — SoftTx->SoftRx невозможен (put блокирует на весь байт)"
         }
         bench_i2c = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1

@@ -14,7 +14,9 @@
 //            Точность тайминга зависит от TX_OVERHEAD/RX_OVERHEAD (калибровка бенчем).
 //            RX get(toMs): IRQ off до toMs + ~1 байт. При toMs=100 → 100 мс без
 //            прерываний. Для real-time задач использовать hardware Uart или малый toMs.
-//            Таймаут RX approximate (±10%), cycle-counted, не Deadline.
+//            Таймаут RX — не меньше запрошенного, фактически до +50% длиннее
+//            (overhead poll-цикла ~20-24 такта против заложенных 16).
+//            Точность калибруется бенчем; для точных сроков — hardware Uart.
 //            __builtin_avr_delay_cycles — compile-time constant, без call overhead.
 // Зависит:   hw/Mcu.h, hw/Pin.h, hw/Atomic.h, base/Status.h.
 // ============================================================================
