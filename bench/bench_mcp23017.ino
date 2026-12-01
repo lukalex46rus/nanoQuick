@@ -1,7 +1,7 @@
 #include <Arduino.h>
-#include "../src/time/Tick.h"
-#include "../src/bus/I2c.h"
-#include "../src/peripheral/Mcp23017.h"
+#include "src/time/Tick.h"
+#include "src/bus/I2c.h"
+#include "src/peripheral/Mcp23017.h"
 #include "dbg.h"
 
 // ============================================================================

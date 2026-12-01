@@ -1,6 +1,6 @@
 #include <Arduino.h>
-#include "../src/time/Tick.h"
-#include "../src/logic/Debounce.h"
+#include "src/time/Tick.h"
+#include "src/logic/Debounce.h"
 #include "dbg.h"
 
 // ============================================================================

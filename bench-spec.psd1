@@ -98,11 +98,11 @@
             Range = @{
                 us_50    = @{ Min = 48;    Max = 60 }
                 us_200   = @{ Min = 196;   Max = 216 }
-                ms_2     = @{ Min = 1980;  Max = 2060 }
-                ms_40    = @{ Min = 39900; Max = 40200 }
-                ms_rt_10 = @{ Min = 9950;  Max = 10150 }
+                ms_2     = @{ Min = 1990;  Max = 2010 }   # ±0.5% (кварц)
+                ms_40    = @{ Min = 39900; Max = 40100 }  # ±0.25% (кварц)
+                ms_rt_10 = @{ Min = 9950;  Max = 10050 }  # ±0.5% (кварц)
             }
-            Notes = "16 МГц; us compile-time точный; ms +0.03%% цикл; jitter от Tick ISR до ~10мкс; @8M те же значения"
+            Notes = "16 МГц; us/cyc cycle-exact (Guard для протокола); ms/delay Deadline-based (точность кварца, ISR-immune). Требует time::init()."
         }
         bench_tick_confirm = @{
             MonitorMode = "WaitSec"; WaitSec = 60

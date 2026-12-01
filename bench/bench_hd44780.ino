@@ -1,6 +1,6 @@
 #include <Arduino.h>
-#include "../src/time/Tick.h"
-#include "../src/peripheral/Hd44780.h"
+#include "src/time/Tick.h"
+#include "src/peripheral/Hd44780.h"
 #include "dbg.h"
 
 // ============================================================================

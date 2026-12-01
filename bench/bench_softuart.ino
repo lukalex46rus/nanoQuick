@@ -1,7 +1,7 @@
 #include <Arduino.h>
-#include "../src/time/Tick.h"
-#include "../src/bus/Uart.h"
-#include "../src/bus/SoftUart.h"
+#include "src/time/Tick.h"
+#include "src/bus/Uart.h"
+#include "src/bus/SoftUart.h"
 #include "dbg.h"
 
 // ============================================================================
