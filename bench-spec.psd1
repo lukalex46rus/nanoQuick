@@ -2,17 +2,30 @@
     # Fqbn: выберите под ваш bootloader:
     #   New bootloader (большинство клонов, официальные Nano post-2018): arduino:avr:nano:cpu=atmega328
     #   Old bootloader (старые Nano, некоторые китайские):               arduino:avr:nano:cpu=atmega328old
-    # При UPLOAD_FAIL проверьте соответствие. Bootloader old не прошивается с cpu=atmega328 и наоборот.
-    
+    # При UPLOAD_FAIL проверьте соответствие.
+
     Fqbn              = "arduino:avr:nano:cpu=atmega328old"
     Baud              = 9600
     DefaultHardCapSec = 20
     DefaultGraceSec   = 1
 
+    # Окно склейки прогонов в сессию (мин). 30 подобрано по истории:
+    # 5 мин рвёт один этап работы (правки между прогонами занимают ~10 мин).
+    SessionGapMin     = 30
+
+    # CppUnits — белый список единиц трансляции (R5).
+    # arduino-cli компилирует ВСЕ .cpp в sketch/src рекурсивно; ISR-символ
+    # силён и перебивает weak-алиас crt, .vectors — KEEP, поэтому ISR и его
+    # данные живут без единого вызова. AdcStream.cpp = +76 B flash / +129 B SRAM
+    # во всех сборках; Tick.cpp = +74 B flash / +4 B SRAM.
+    # @() = осознанно без .cpp. Отсутствие поля = фильтр выключен (старый spec).
+
     Benches = @{
+
         bench_platform = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @()
             Patterns = @{
                 chip    = 'chip\s*=\s*(\d+)'
                 f_cpu   = 'F_CPU\s*=\s*(\d+)'
@@ -20,11 +33,13 @@
                 sz_res  = 'sz_res\s*=\s*(\d+)'
             }
             Expected = @{ chip = 328; sz_stat = 1; sz_res = 3 }
-            Notes = "chip=328 для 328P; f_cpu=16000000 (5V) или 8000000 (3.3V)"
+            Notes = "chip=328 для 328P; f_cpu=16000000 (5V) или 8000000 (3.3V). Tick не используется."
         }
+
         bench_status = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @()
             Patterns = @{
                 size_status = 'size_status\s*=\s*(\d+)'
                 size_res16  = 'size_res16\s*=\s*(\d+)'
@@ -37,9 +52,11 @@
             Expected = @{ size_status = 1; size_res16 = 3; ok_ok = 1; err_ok = 0; r_ok_ok = 1; r_ok_val = 1234; r_er_ok = 0 }
             Notes = "static_assert на сборке — если не собралось, бенч не запустится"
         }
+
         bench_atomic = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 r32     = 'r32\s*=\s*(\d+)'
                 r8      = 'r8\s*=\s*(\d+)'
@@ -49,9 +66,11 @@
             Expected = @{ r32 = 3735928559; r8 = 165; enum_rt = 2; mono = 1 }
             Notes = "r32 = 0xDEADBEEF; static_assert trait — сборка = pass"
         }
+
         bench_pin_init = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @()
             Patterns = @{
                 portB_bef = 'portB_bef\s*=\s*(\d+)'
                 ddrB_bef  = 'ddrB_bef\s*=\s*(\d+)'
@@ -63,15 +82,17 @@
             }
             Expected = @{
                 portB_bef = 2; ddrB_bef = 0
-                portB_aft = 2          # PB1 pull-up жив, PB0 clr (маска 0x03 в бенче)
+                portB_aft = 2
                 ddrB_aft  = 1
                 pull_read = 1; out_high = 1; tog_read = 0
             }
-            Notes = "маски 0x03 в бенче: PB5/D13 трогает bootloader; PORTB-защёлка не PINB (синхронизатор)"
+            Notes = "маски 0x03: PB5/D13 трогает bootloader; PORTB-защёлка не PINB (синхронизатор)"
         }
+
         bench_mcu = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @()
             Patterns = @{
                 out_before  = 'out_before\s*=\s*(\d+)'
                 out_after   = 'out_after\s*=\s*(\d+)'
@@ -82,12 +103,11 @@
             Expected = @{ out_before = 0; out_after = 1; mask_keep = 2; pull_before = 1; pull_after = 0 }
             Notes = "читаем PORTB (защёлку), не PINB: синхронизатор PINx отстаёт 0.5..1.5 такта"
         }
+
         bench_wait = @{
-            MonitorMode = "WaitAll"
-            HardCapSec  = 20
-            GraceSec    = 1
-            Auto        = $true
-            Nm          = $false
+            MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
+            Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 us_50    = 'us_50\s*=\s*(\d+)'
                 us_200   = 'us_200\s*=\s*(\d+)'
@@ -98,15 +118,17 @@
             Range = @{
                 us_50    = @{ Min = 48;    Max = 60 }
                 us_200   = @{ Min = 196;   Max = 216 }
-                ms_2     = @{ Min = 1990;  Max = 2010 }   # ±0.5% (кварц)
-                ms_40    = @{ Min = 39900; Max = 40100 }  # ±0.25% (кварц)
-                ms_rt_10 = @{ Min = 9950;  Max = 10050 }  # ±0.5% (кварц)
+                ms_2     = @{ Min = 1996;  Max = 2040 }
+                ms_40    = @{ Min = 39996; Max = 40040 }
+                ms_rt_10 = @{ Min = 9996;  Max = 10040 }
             }
-            Notes = "16 МГц; us/cyc cycle-exact (Guard для протокола); ms/delay Deadline-based (точность кварца, ISR-immune). Требует time::init()."
+            Notes = "hw::wait::us cycle-exact (56/208); time::wait::ms — шкала ticks через Deadline::sleepMs/pollFrom, недобора НЕТ, перебор +20 мкс константа (замер 2020/40020/10020). Min=номинал-4 — один квант micros; Max=+40 — запас на ISR у границы. Баг усечения (-292) ловится однозначно."
         }
+
         bench_tick_confirm = @{
             MonitorMode = "WaitSec"; WaitSec = 60
             Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 TCCR2A  = 'TCCR2A\s*=\s*(\d+)'
                 TCCR2B  = 'TCCR2B\s*=\s*(\d+)'
@@ -120,9 +142,11 @@
             Range = @{ diff = @{ Min = -2; Max = 2 } }
             Notes = "60 с — дрейф counter vs millis(); парсер берёт последний diff"
         }
+
         bench_micros_confirm = @{
             MonitorMode = "WaitAll"; HardCapSec = 10; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 ours_1k  = 'ours_1k\s*=\s*(\d+)'
                 core_1k  = 'core_1k\s*=\s*(\d+)'
@@ -133,9 +157,11 @@
             Range = @{ span_dif = @{ Min = -5; Max = 5 } }
             Notes = "span_dif ~0; ours_1k < core_1k"
         }
+
         bench_subnow = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 step_1ms   = 'step_1ms\s*=\s*(\d+)'
                 step_100us = 'step_100us\s*=\s*(\d+)'
@@ -143,34 +169,40 @@
             }
             Expected = @{ us_1000 = 250 }
             Range = @{
-                step_1ms   = @{ Min = 248; Max = 260 }   # delay(1) квант Timer0 + overhead
-                step_100us = @{ Min = 24;  Max = 30 }    # delayMicroseconds + 2×subNow overhead
+                step_1ms   = @{ Min = 248; Max = 260 }
+                step_100us = @{ Min = 24;  Max = 30 }
             }
             Notes = "16 МГц; us(1000)=250 точно; шаги времени — Range (jitter). 8 МГц: править под плату"
         }
+
         bench_deadline = @{
-            MonitorMode = "WaitAll"
-            HardCapSec  = 20
-            GraceSec    = 1
-            Auto        = $true; Nm = $false
+            MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
+            Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 dl_10ms_us  = 'dl_10ms_us\s*=\s*(\d+)'
                 left_1ms    = 'left_1ms\s*=\s*(\d+)'
                 sd_100us    = 'sd_100us\s*=\s*(\d+)'
                 sd_5us_up   = 'sd_5us_up\s*=\s*(\d+)'
                 sd_65535us  = 'sd_65535us\s*=\s*(\d+)'
+                dl_min      = 'dl_min\s*=\s*(\d+)'
+                dl_max      = 'dl_max\s*=\s*(\d+)'
             }
             Range = @{
-                dl_10ms_us  = @{ Min = 9900; Max = 10100 }
-                sd_100us    = @{ Min = 96;   Max = 108 }
-                sd_5us_up   = @{ Min = 4;    Max = 16 }
-                sd_65535us  = @{ Min = 64000; Max = 67000 }   # B1: 32-bit round-up, не 0/8 баг 16-bit дал бы ~0 -> FAIL
+                dl_10ms_us  = @{ Min = 9990;  Max = 10060 }
+                sd_100us    = @{ Min = 92;    Max = 112 }
+                sd_5us_up   = @{ Min = 4;     Max = 16 }
+                sd_65535us  = @{ Min = 65520; Max = 65560 }
+                dl_min      = @{ Min = 4996;  Max = 5060 }
+                dl_max      = @{ Min = 4996;  Max = 5060 }
             }
-            Notes = "sd_5us_up ~8 (округление вверх); sd_65535us ~65536 — B1 защита от wrap us_+3 (16-bit баг -> ~0)"
+            Notes = "sweep фазы arm(5): 6 точек внутри мс. now()-арм (усечение TCNT2) даёт dl_min=4092 -> FAIL; ticks()-арм: dl_min=5008, dl_max=5016, разброс 8 мкс. Min=номинал-4 — один квант micros, не недобор."
         }
+
         bench_adc_base = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 us_slow = 'us_slow\s*=\s*(\d+)'
                 us_fast = 'us_fast\s*=\s*(\d+)'
@@ -187,11 +219,13 @@
                 bg_s    = @{ Min = 200; Max = 250 }
                 bg_f    = @{ Min = 200; Max = 250 }
             }
-            Notes = "us_slow ~104..110; us_fast ~13..16; bg ~225 при AVcc 5V"
+            Notes = "us_slow ~104..110; us_fast ~13..16; bg ~225 при AVcc 5V. Adc polling — AdcStream.cpp не нужен."
         }
+
         bench_adc_stream = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp", "peripheral/AdcStream.cpp")
             Patterns = @{
                 samples = 'samples\s*=\s*(\d+)'
                 expect  = 'expect\s*=\s*(\d+)'
@@ -205,11 +239,13 @@
                 last    = @{ Min = 200;  Max = 250 }
             }
             Info = @("missed")
-            Notes = "missed — информационно (0 идеально, >0 допустимо)"
+            Notes = "missed — информационно (0 идеально, >0 допустимо). ЕДИНСТВЕННЫЙ бенч с AdcStream.cpp — контроль R5: его размеры не должны меняться от фильтра."
         }
+
         bench_adc_decimate = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 raw_min    = 'raw_min\s*=\s*(\d+)'
                 raw_max    = 'raw_max\s*=\s*(\d+)'
@@ -232,9 +268,11 @@
             Info = @("raw_spread", "dec_spread", "dec_count")
             Notes = "dec_min ~955 (про-тир, 12-bit); avg_min ~238 (средний, 10-bit)"
         }
+
         bench_rms = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 isqrt_65000 = 'isqrt_65000\s*=\s*(\d+)'
                 isqrt_max   = 'isqrt_max\s*=\s*(\d+)'
@@ -246,9 +284,11 @@
             Range = @{ real_rms = @{ Min = 200; Max = 250 } }
             Notes = "synth_const=239 (DC), synth_alt=254 (sqrt(65000)); real_rms ~239"
         }
+
         bench_spi = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $false; Nm = $true
+            CppUnits = @("time/Tick.cpp")
             Requires = "jumper D11-D12 (MOSI-MISO loopback)"
             Patterns = @{
                 SPCR4 = 'SPCR4\s*=\s*(\d+)'
@@ -262,9 +302,11 @@
             Info = @("us_4", "us_2", "rx4", "rx2")
             Notes = "rx4=165, rx2=60 — только с джампером D11–D12; без него — плавающий/0"
         }
+
         bench_uart = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 ubrr     = 'ubrr\s*=\s*(\d+)'
                 u2x      = 'u2x\s*=\s*(\d+)'
@@ -282,13 +324,12 @@
             Info = @("lb_ok", "lb_val")
             Notes = "115200 @16M: UBRR=16 U2X=1 err~2.12%; TX без джампера PASS; lb_ok/lb_val=1/165 с джампером D0-D1 (СНЯТЬ перед прошивкой!)"
         }
+
         bench_softuart = @{
-            MonitorMode = "WaitAll"
-            HardCapSec  = 20
-            GraceSec    = 1
-            Auto        = $false
-            Nm          = $false
-            Requires    = "jumper D1-D3 (hardware TX -> soft RX); ставить ПОСЛЕ прошивки"
+            MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
+            Auto = $false; Nm = $false
+            CppUnits = @("time/Tick.cpp")
+            Requires = "jumper D1-D3 (hardware TX -> soft RX); ставить ПОСЛЕ прошивки"
             Patterns = @{
                 tx_us  = 'tx_us\s*=\s*(\d+)'
                 rx_ok  = 'rx_ok\s*=\s*(\d+)'
@@ -297,11 +338,13 @@
             }
             Range = @{ tx_us = @{ Min = 950; Max = 1150 } }
             Expected = @{ rx_ok = 1; rx_val = 165; pat_ok = 1 }
-            Notes = "TX-часть (tx_us) без джампера; RX требует асинхронный источник — SoftTx->SoftRx невозможен (put блокирует на весь байт)"
+            Notes = "TX-часть (tx_us) без джампера; RX требует асинхронный источник. Если NO_OUTPUT по всем метрикам — бенч завис до первого вывода, смотреть порядок замеров в .ino."
         }
+
         bench_i2c = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $false; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Requires = "MCP23017 @0x26 (A2/A1/A0=110) or other I2C device"
             Patterns = @{
                 TWBR  = 'TWBR\s*=\s*(\d+)'
@@ -313,9 +356,11 @@
             Info = @("ack", "first", "us")
             Notes = "ack>=1 при устройстве; ack=0 = MCP не подключён (стенд), не баг кода; first=0x26=38"
         }
+
         bench_i2c_reg = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $false; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Requires = "MCP23017 @0x26 (A2/A1/A0=110)"
             Patterns = @{
                 ping  = 'ping\s*=\s*(\d+)'
@@ -327,11 +372,13 @@
                 valFF = 'valFF\s*=\s*(\d+)'
             }
             Expected = @{ ping = 1; wr00 = 1; rd00 = 1; val00 = 0; wrFF = 1; rdFF = 1; valFF = 255 }
-            Notes = "MCP23017 @0x26; valFF=255 (IODIRA=0xFF)"
+            Notes = "MCP23017 @0x26; valFF=255 (IODIRA=0xFF). Без чипа все нули — FAIL ожидаем."
         }
+
         bench_i2c_rw = @{
             MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
             Auto = $false; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Requires = "MCP23017 @0x26 (A2/A1/A0=110)"
             Patterns = @{
                 wr00  = 'wr00\s*=\s*(\d+)'
@@ -343,15 +390,14 @@
             }
             Expected = @{ wr00 = 1; rd00 = 1; val00 = 0; wrFF = 1; rdFF = 1 }
             Info = @("valFF")
-            Notes = "pointer-less read: val00=0; valFF — информационно"
+            Notes = "pointer-less read: val00=0; valFF — информационно. Без чипа буфер остаётся 0xAA=170."
         }
+
         bench_mcp23017 = @{
-            MonitorMode = "WaitAll"
-            HardCapSec  = 20
-            GraceSec    = 1
-            Auto        = $false
-            Nm          = $false
-            Requires    = "MCP23017 @0x26 (A2/A1/A0=110)"
+            MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
+            Auto = $false; Nm = $false
+            CppUnits = @("time/Tick.cpp")
+            Requires = "MCP23017 @0x26 (A2/A1/A0=110)"
             Patterns = @{
                 init_ok  = 'init_ok\s*=\s*(\d+)'
                 pu_read  = 'pu_read\s*=\s*(\d+)'
@@ -368,24 +414,21 @@
                 init_ok  = 1
                 dir_ok   = 1
                 wr_ok    = 1
-                olat_val = 43981     # 0xABCD — защёлка, не зависит от нагрузки
+                olat_val = 43981
                 zero_ok  = 1
                 back_in  = 1
-                back_dir = 255       # реальная проверка IODIRA
-                back_pu  = 255       # реальная проверка GPPUA
+                back_dir = 255
+                back_pu  = 255
             }
-            Range = @{
-                pu_read = @{ Min = 65000; Max = 65535 }   # обвес может тянуть 1-2 пина
+            Range = @{ pu_read = @{ Min = 65000; Max = 65535 } }
+            Info = @("gpio_val")
+            Notes = "100 кГц; pu_read Range (обвес); olat_val — защёлка; gpio_val=OLAT только без нагрузки; init не сбрасывает OLAT — бенч делает write16(0) перед финальным init"
         }
-        Info = @("gpio_val")
-        Notes = "100 кГц; pu_read Range (обвес); olat_val — защёлка (детерминированно); gpio_val=OLAT только без нагрузки; init не сбрасывает OLAT — бенч делает write16(0) перед финальным init"
-        }
+
         bench_debounce = @{
-            MonitorMode = "WaitAll"
-            HardCapSec  = 20
-            GraceSec    = 1
-            Auto        = $true
-            Nm          = $false
+            MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
+            Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 bounce_rose = 'bounce_rose\s*=\s*(\d+)'
                 bounce_fell = 'bounce_fell\s*=\s*(\d+)'
@@ -395,22 +438,17 @@
                 stable_end  = 'stable_end\s*=\s*(\d+)'
             }
             Expected = @{
-                bounce_rose = 1
-                bounce_fell = 1
-                glitch_rose = 0
-                clean_rose  = 1
-                clean_fell  = 1
-                stable_end  = 0
+                bounce_rose = 1; bounce_fell = 1; glitch_rose = 0
+                clean_rose  = 1; clean_fell  = 1; stable_end  = 0
             }
             Notes = "синтетика, железо не нужно; дребезг 5×2мс подавлен MS=20; глюк 5мс не проходит"
         }
+
         bench_hd44780 = @{
-            MonitorMode = "WaitAll"
-            HardCapSec  = 20
-            GraceSec    = 1
-            Auto        = $false
-            Nm          = $false
-            Requires    = "LCD HD44780 20x4: RS=D2 EN=D3 D4=D4 D5=D5 D6=D6 D7=D7, RW=GND"
+            MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
+            Auto = $false; Nm = $false
+            CppUnits = @("time/Tick.cpp")
+            Requires = "LCD HD44780 20x4: RS=D2 EN=D3 D4=D4 D5=D5 D6=D6 D7=D7, RW=GND"
             Patterns = @{
                 init_us  = 'init_us\s*=\s*(\d+)'
                 cmd_us   = 'cmd_us\s*=\s*(\d+)'
@@ -423,15 +461,14 @@
                 clear_us = @{ Min = 1900;  Max = 2400 }
             }
             Info = @("visual")
-            Notes = "UART-часть проверяет тайминги; текст на 4 строках — визуально. RW=GND обязателен (write-only)"
+            Notes = "Паузы >=1 мс — time::wait (ticks), требует time::init(). Замер: init 52784, clear 2032 (>=1520 по datasheet), cmd 72. Шумовой пол +-4 мкс между сборками. RW=GND обязателен."
         }
+
         bench_dfplayer = @{
-            MonitorMode = "WaitAll"
-            HardCapSec  = 20
-            GraceSec    = 1
-            Auto        = $false
-            Nm          = $false
-            Requires    = "DFPlayer Mini: TX=D8 (через 1кОм), BUSY=D9, SD с 01/001.mp3"
+            MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
+            Auto = $false; Nm = $false
+            CppUnits = @("time/Tick.cpp")
+            Requires = "DFPlayer Mini: TX=D8 (через 1кОм), BUSY=D9, SD с 01/001.mp3"
             Patterns = @{
                 init_ok   = 'init_ok\s*=\s*(\d+)'
                 init_us   = 'init_us\s*=\s*(\d+)'
@@ -447,23 +484,25 @@
             }
             Expected = @{
                 init_ok   = 1
-                chk_vol   = 65249    # 0xFEE1: cmd 0x06 param 20
-                chk_fld   = 65258    # 0xFEEA: cmd 0x0F param 0x0101
+                chk_vol   = 65249
+                chk_fld   = 65258
                 bad_vol   = 1
                 bad_fld   = 1
                 send_ok   = 1
-                busy_idle = 0        # pull-up → HIGH → isBusy=false
+                busy_idle = 0
             }
             Range = @{
-                init_us  = @{ Min = 490000; Max = 540000 }   # 500мс SD + кадр громкости
-                frame_us = @{ Min = 9000;   Max = 13000 }    # 10 байт @9600
+                init_us  = @{ Min = 490000; Max = 540000 }
+                frame_us = @{ Min = 9000;   Max = 13000 }
             }
             Info = @("busy_play", "busy_stop")
-            Notes = "протокол+валидация PASS без модуля; busy_play/busy_stop — с модулем (SD 01/001.mp3); BUSY не подключён — подтянуть к VCC; stop() убран из API, busy_stop проверяется после естественного окончания трека"
+            Notes = "playTrack/stop убраны из API — bad_trk больше нет. init 500 мс по шкале ticks (time::init обязателен). BUSY не подключён — подтянуть к VCC. busy_stop — после естественного окончания трека."
         }
+
         bench_probe = @{
             MonitorMode = "WaitSec"; WaitSec = 60
             Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Patterns = @{
                 TIMSK2  = 'TIMSK2\s*=\s*(\d+)'
                 TCCR2A  = 'TCCR2A\s*=\s*(\d+)'
@@ -478,17 +517,21 @@
             Expected = @{ TIMSK2 = 2; TCCR2A = 2; TCCR2B = 4; OCR2A = 249; OCR2B = 0 }
             Range = @{
                 delta = @{ Min = 990; Max = 1010 }
-                TIFR2 = @{ Min = 0; Max = 4 }   # OCF2B=4 при OCR2B=0 (core) — норма, OCF2A не висит
+                TIFR2 = @{ Min = 0;   Max = 4 }
             }
             Notes = "60 с; парсер берёт последний delta; TIFR2: OCF2B допустим (OCR2B=0 от core)"
         }
+
         bench_tick = @{
             MonitorMode = "Visual"; Auto = $true; Nm = $false
+            CppUnits = @("time/Tick.cpp")
             Notes = "toggle D8 — меандр 500 Гц; результат только осциллографом"
         }
+
         bench_gpio = @{
             MonitorMode = "Visual"; Auto = $true; Nm = $false
-            Notes = "LED D13 мигает; результат визуальный"
+            CppUnits = @()
+            Notes = "LED D13 мигает; результат визуальный. Tick не используется."
         }
     }
 }
