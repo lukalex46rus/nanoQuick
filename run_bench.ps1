@@ -198,7 +198,6 @@ if (-not $Results) {
     $Results = Join-Path $resRoot $stamp
 }
 # Каталог создаётся ПОСЛЕ проверки -List: перечень не должен плодить папки.
-New-Item -ItemType Directory -Force -Path $Results | Out-Null
 
 $commit = 'nogit'
 try { $c = git -C $root rev-parse --short HEAD 2>$null; if ($c) { $commit = $c.Trim() } } catch {}
@@ -743,8 +742,7 @@ function Update-Session {
     foreach ($f in $flat) {
         $fl = if ($f.flash -ge 0) { $f.flash } else { '—' }
         $sr = if ($f.sram  -ge 0) { $f.sram  } else { '—' }
-        $sc = if ($f.sec) { $f.sec } else { '—' }
-				$sc = if ($f.sec) { ([double]$f.sec).ToString('0.0',[System.Globalization.CultureInfo]::InvariantCulture) } else { '—' }
+        $sc = if ($f.sec) { ([double]$f.sec).ToString('0.0',[System.Globalization.CultureInfo]::InvariantCulture) } else { '—' }
         $M += ('| {0} | [{1}]({2}/{1}/log.txt) | {3} | {4} | {5} | {6} | {7} | {8} | {9} | {10} |' -f `
             $f.time,$f.bench,$f.stamp,$f.status,$fl,$f.dFlash,$sr,$f.dSram,$f.src,$sc,$f.details)
     }
@@ -1038,7 +1036,7 @@ foreach ($s in $summaryRows) {
     $fl = if ($s.flash -ge 0) { $s.flash } else { '—' }
     $sr = if ($s.sram  -ge 0) { $s.sram  } else { '—' }
     $md = if ($s.mode -ne '-') { $s.mode } else { '—' }
-    $sc = if ($s.sec) { $s.sec } else { '—' }
+    $sc = if ($s.sec) { ([double]$s.sec).ToString('0.0',[System.Globalization.CultureInfo]::InvariantCulture) } else { '—' }
     $lines += ('| [{0}]({0}/log.txt) | {1} | {2} | {3} | {4} | {5} | {6} | {7} |' -f `
         $s.bench,$s.status,$fl,$sr,$srcInfo.short,$md,$sc,$s.details)
 }
