@@ -1,8 +1,0 @@
-D:\DownLoads\nanoQuick\tmp\bench_pin_init\bench_pin_init.ino:2:10: fatal error: ../src/hw/Pin.h: No such file or directory
- #include "../src/hw/Pin.h"
-          ^~~~~~~~~~~~~~~~~
-compilation terminated.
-
-[92mИспользована платформа[0m [92mВерсия[0m [90mПуть[0m
-[93marduino:avr[0m            1.8.8  [90mC:\Users\USER\AppData\Local\Arduino15\packages\arduino\hardware\avr\1.8.8[0m
-Ошибка во время сборки: exit status 1
