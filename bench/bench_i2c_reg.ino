@@ -5,8 +5,8 @@
 
 using Bus = bus::I2c<100000, true>;
 
-// MCP23017 @ 0x27 (A2/A1/A0=111). Регистр 0x00 = IODIRA.
-static constexpr uint8_t ADDR = 0x27;
+// MCP23017 @ 0x20 (A2/A1/A0=000). Регистр 0x00 = IODIRA.
+static constexpr uint8_t ADDR = 0x20;
 static constexpr uint8_t REG  = 0x00;
 
 __attribute__((noinline)) static base::Status wr(uint8_t reg, uint8_t val) {

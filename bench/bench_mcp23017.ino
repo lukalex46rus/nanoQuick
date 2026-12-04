@@ -5,19 +5,21 @@
 #include "dbg.h"
 
 // ============================================================================
-// bench_mcp23017 — драйвер MCP23017 @0x26: init/read16/setDir/write16/read-back.
+// bench_mcp23017 — драйвер MCP23017 @0x20: init/read16/setDir/write16/read-back.
 // Платформа: ATmega328P/328, Nano. Контекст: main.
-// Requires: MCP23017 @0x27 (A2/A1/A0=111), I2C на A4/A5.
-// Шина 100 кГц (надёжность на макете; скорость — отдельный бенч).
-// Ожидание: init_ok=1, pu_read≈65535 (Range: обвес может тянуть пины),
-//           dir_ok=1, wr_ok=1, olat_val=43981 (0xABCD, защёлка — не зависит от нагрузки),
-//           gpio_val информационно (GPIO=OLAT только без внешней нагрузки),
-//           back_dir=255, back_pu=255 (реальная проверка безопасного состояния).
+// Requires: MCP23017 @0x20 (A2/A1/A0=000), I2C на A4/A5.
+//           ОБВЕС: все 16 IO через 4.7 кОм к GND.
+// Ожидание: init_ok/pu_ok/dir_ok/wr_ok/zero_ok/back_in = 1,
+//           pu_read = 0  — делитель 100k(внутр) / 4.7k(внеш) даёт 0.22 В < VIL 1.0 В;
+//           olat_val = gpio_val = 43981 (0xABCD) — выход драйвит поверх 4.7k;
+//           back_dir = back_pu = 255 — readback регистров.
+// ВНИМАНИЕ: эффективность внутренней подтяжки этим обвесом НЕ проверяется
+//           (4.7k всегда перебивает 100k). Подтверждение GPPU — только back_pu.
 // OLAT сбрасывается в 0 перед финальным init — иначе при следующем setDir(0)
-// пины примут последнюю защёлку (init не трогает OLAT).
+//           пины примут последнюю защёлку (init не трогает OLAT).
 // ============================================================================
 using Bus  = bus::I2c<100000, true>;
-using Chip = peripheral::Mcp23017<0x27, Bus>;
+using Chip = peripheral::Mcp23017<0x20, Bus>;
 namespace R = peripheral::mcp_reg;
 
 void setup() {
@@ -51,8 +53,9 @@ void setup() {
     base::Result<uint8_t> backPu  = Chip::readReg(R::GPPUA);
 
     dbg::ptext(PSTR("\r\n=== Z1: MCP23017 driver ===\r\n"));
-    dbg::prow(PSTR("init_ok  ="), si.ok() ? 1 : 0);        // 1
-    dbg::prow(PSTR("pu_read  ="), pu.value);               // ~65535 (Range)
+		dbg::prow(PSTR("init_ok  ="), si.ok() ? 1 : 0);        // 1
+    dbg::prow(PSTR("pu_ok    ="), pu.ok() ? 1 : 0);        // 1 — обмен прошёл
+    dbg::prow(PSTR("pu_read  ="), pu.value);               // 0: 4.7k к GND > 100k pull-up
     dbg::prow(PSTR("dir_ok   ="), sd.ok() ? 1 : 0);        // 1
     dbg::prow(PSTR("wr_ok    ="), sw.ok() ? 1 : 0);        // 1
     dbg::prow(PSTR("olat_val ="), olatVal);                // 43981 (0xABCD)
