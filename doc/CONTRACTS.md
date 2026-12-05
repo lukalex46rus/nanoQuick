@@ -56,8 +56,45 @@ Guard: hw/Mcu.h (#error на чип и F_CPU). Другие чипы/платы 
 ## hw/Wait.h
 - Cycle-counted задержки: cyc<N>/us<N>, compile-time, 0 Б RAM. Только Mcu.h.
   Работают до time::init() и внутри Guard. Задержки — МИНИМУМЫ (ISR удлиняют).
-  us(n) runtime НЕ предоставляется (+31% overhead цикла).
+  Замер: us_50=56, us_200=208 (+6..8 мкс — разрешение micros + код-путь замера).
+- CYC_PER_US = F_CPU/1000000 (16/8), CYC_PER_MS = F_CPU/1000 (16000/8000).
+  CYC_PER_MS оставлен для расчётов потребителями; внутри модуля не используется.
+- us(n) runtime НЕ предоставляется: цикл даёт систематические +31%.
 - Миллисекундные setup-паузы — time/Wait.h. SoftUart bit-timing — свои constexpr.
+
+## base/Crc.h
+- CRC-16/CCITT-FALSE: poly 0x1021, init 0xFFFF, refin/refout=false, xorout=0.
+  Эталон "123456789" -> 0x29B1 = 10673 (замер crc_chk=crc_inc=10673).
+- update(crc,b) — побайтовое обновление; update(crc,p,n) — блок; calc(p,n) — от INIT.
+  Побайтовый путь позволяет считать CRC по разрозненным полям без сборки буфера
+  (для store/Slot.h: size,ver,seq_lo,seq_hi, затем данные прямо из EEPROM).
+- 0 Б RAM, ~40 Б flash, реентерабельно (состояния нет), любой контекст.
+- Табличный вариант (16 записей, 4 шага на байт) не введён: экономия времени
+  не оправдывает 32 Б таблицы при объёмах заголовок 6 Б + payload десятки байт.
+  Проверено: nibble-таблица строится 4 шагами, не 8 — на 8 получается другой полином.
+- Это НЕ CRC-16/KERMIT (reflected) и НЕ XMODEM (init 0).
+
+## hw/Eeprom.h
+- Eeprom: сырой доступ к EEPROM 1024 Б, 0 Б RAM, все static. SIZE=1024.
+  validRange(addr,len) без переполнения: (len<=SIZE)&&(addr<=SIZE-len).
+  EEAR 10-бит — адрес вне диапазона иначе завернулся бы и испортил чужие данные.
+- read/write/update байт и блок. update пишет только при отличии, блочный
+  побайтово с подсчётом changed. write всегда пишет.
+- Тайминг делегирован avr-libc (ассемблер): окно EEMPE->EEPE 4 такта, две sbi
+  по 2 такта — ровно на пределе, смена -O/LTO ломает молча.
+- Guard: под hw::Guard только окно EEAR/EEDR (~10 тактов). Ожидание EEPE СНАРУЖИ.
+  Урок Fast_nano D87: AtomicBlock вокруг записи держал cli 3.4 мс/байт ->
+  UART терял байты, millis пропускал тики. На замеренных 7.1 мс блок 16 Б
+  держал бы cli 114 мс.
+- Замер @16M, клон Nano: wr_one=7116 мкс (datasheet 3.4 мс), wr_two=14224
+  (линейно), wr_lat=4, rd_us=4, eepm=0, eecr_pre=0. Режим atomic подтверждён,
+  удвоение — свойство кристалла, не кода. Планировать по 7.1 мс/байт.
+- Вызов write/update возвращается после ЗАПУСКА (EEPE), не завершения.
+  Гарантия завершения — waitReady(). Латентность 4 мкс, пропускная способность
+  ограничена временем записи.
+- Границы: bad_rd/bad_wr=1 при addr=1024, b_wrap=0 при addr=65535 len=2.
+  update-семантика: upd_same=0, upd_diff=1, blk_chg=2 из 8.
+- Ресурс 100k циклов/байт. erase-состояние 0xFF. Вектор EE_RDY не используется.
 
 ## time/Tick.h
 - Тик = 1000 мкс ровно. Timer2 CTC, prescaler 64 (datasheet табл. 17-9: CS22=1,CS21=0,CS20=0).
@@ -83,22 +120,48 @@ Guard: hw/Mcu.h (#error на чип и F_CPU). Другие чипы/платы 
 - ISR без Guard (прерывания запрещены на входе), без ISR_NOBLOCK (короткая).
 - Не единственный .cpp: есть peripheral/AdcStream.cpp (ISR ADC_vect).
 - Векторы TIMER2_COMPB/TIMER2_OVF свободны. Диагностических счётчиков нет.
+- ticks() — 32-битная шкала отсчётов SUB_US: m*TICKS_PER_MS + t под cli (через raw).
+  Переполнение ~4.77 ч @16M / ~9.54 ч @8M. Разность корректна при wrap.
+  Основа time::wait::ms и Deadline: в отличие от now() не отбрасывает субшкалу,
+  поэтому ожидание не даёт недобора по фазе. Умножение на TICKS_PER_MS
+  сворачивается в сдвиги (250 @16M / 125 @8M), __umulhisi3 не тянется.
 
 ## time/Wait.h
-- ms<N>/ms(n)/delay(n) — блокирующее ожидание по шкале ticks через Deadline.
-  Требует time::init(); под Guard ЗАПРЕЩЕНО. 0 Б RAM.
-  Гарантированно НЕ МЕНЬШЕ запрошенного: перебор ~16 мкс константа (замер
-  ms_2=2016, ms_40=40016, ms_rt_10=10016 — фаза вызова не влияет).
-- Потребители: Hd44780 (40/5/2 мс), DfPlayer (500 мс).
+- ms<N>/ms(n)/delay(n) — блокирующее ожидание по шкале ticks через
+  Deadline::sleepMs → Deadline::pollFrom. Объект Deadline не создаётся.
+  Требует time::init(); под Guard ЗАПРЕЩЕНО (raw делает cli, counter стоит). 0 Б RAM.
+- Гарантированно НЕ МЕНЬШЕ запрошенного. Замер: ms_2=2020, ms_40=40020,
+  ms_rt_10=10020, ms_500=500020 — перебор +20 мкс одинаков для 2/10/40/500 мс
+  и для compile-time/runtime: фаза вызова и длительность не влияют
+  (ticks и micros на одной сетке SUB_US).
+- n — uint16_t (<=65535 мс = 16.4 млн отсчётов); переполнение span_ исключено
+  статически: MAX_MS Deadline ~17.2 млн мс @16M.
+- Цена: pollFrom 130 B + sleepMs 98 B = 228 B однократно, ~10..16 B на ms-сайт.
+  Без noinline/noclone каждое инстанцирование несло свою копию arm+цикла ~165 B:
+  возврат разделения дал −308 B (bench_wait) и −278 B (bench_hd44780).
+- Неиспользуемые методы не тянутся: bench_uart Δflash=0 (только arm/expired).
+- Потребители: Hd44780 (40/5/2 мс), DfPlayer (500/30/200 мс).
 
-## time/Deadline.h (замена пунктов про Deadline)
+## time/Deadline.h
 - Deadline 9 Б: шкала ticks (отсчёты SUB_US), не целые мс. arm() на now()
-  отбрасывал TCNT2 -> недобор до 996 мкс (ранний Timeout) — исправлено.
-  Предел ms_ <= MAX_MS = 0xFFFFFFFF/TICKS_PER_MS (~4.77 ч @16M / ~9.54 ч @8M).
-  toMs==0 — сразу истёк. left() — ceil мс. wait() — блокирующий poll.
-  expired()/left()/wait() под Guard нельзя (counter стоит).
-- Period — без изменений (ms-шкала now(): планирование, не минимум-задержка).
-  ShortDeadline — без изменений (subNow, фазового дефекта нет).
+  отбрасывал TCNT2 → недобор до 996 мкс (ранний Timeout при toMs впритык).
+  Доказано sweep-фазой arm(5), 6 точек внутри мс: было dl_min=4092 / dl_max=5000
+  (разброс 908 мкс, недобор 18%), стало dl_min=5008 / dl_max=5016 (разброс 8 мкс).
+- pollFrom(start, span) — единый poll-цикл, __attribute__((noinline,noclone)):
+  одна копия 130 B. sleepMs(ms_) — сон без объекта, 98 B.
+  wait() = pollFrom(start_, span_) при armed_. Под Guard нельзя (counter стоит).
+- wait() проверяет armed_ один раз: cancel() из другого контекста не отслеживается
+  (контракт — один контекст на объект).
+- arm(ms_): ms_ <= MAX_MS = 0xFFFFFFFF/TICKS_PER_MS — 17179869 мс (~4.77 ч @16M)
+  / 34359738 мс (~9.54 ч @8M). Runtime-защиты НЕТ: при превышении span_
+  заворачивается → тихий ранний срок. Интервалы больше — Period/WDT.
+- toMs==0 — сразу истёк. left() — ceil в мс, деление на TICKS_PER_MS (250/125,
+  не степень 2) → __udivmodsi4. Не hot path; в expired()/pollFrom деления нет.
+- Period оставлен на now() сознательно: планирование периодов, не задержка-минимум.
+  Первый период короче до 1 мс, дальше last_+=step_ без дрейфа.
+- ShortDeadline без изменений (subNow, субшкала не отбрасывается): sd_65535us=65536.
+- Регрессия потребителей: bench_debounce PASS (6/6), bench_uart PASS.
+  Δflash от перехода на ticks: debounce +148 B, uart +332 B, ΔRAM=0.
 
 ## peripheral/Adc.h
 - Adc<REF,CLK>: 0 байт RAM, все static. Единовладелец ADC (не совмещать с AdcStream).
@@ -144,21 +207,39 @@ Guard: hw/Mcu.h (#error на чип и F_CPU). Другие чипы/платы 
 - writeReg/readReg: низкоуровневый доступ к произвольному регистру.
 - Прерывания INTA/INTB не используются (polling). HAEN не включается.
 - Таймауты: BUS::msFor(n) на каждую операцию. Ошибки I2c пропагируются как есть.
+- Замер @100 кГц, два чипа 0x20/0x21 на одной шине: init/setDir/write16/read16/
+  readReg подтверждены readback (IODIRA/GPPUA=0xFF, OLAT=0xABCD=43981).
+- Изоляция A0 доказана bench_mcp_dual (PASS 12/12): OLAT 0xAAAA=43690 в 0x20
+  и 0x5555=21845 в 0x21 читаются независимо. Скан (ack=2) этого НЕ доказывает —
+  один чип с недекодируемым A0 тоже ACK оба адреса.
+- Тест изоляции безопасен: setDir(0xFFFF) оба в high-Z, OLAT читается независимо
+  от IODIR. Пины не драйвятся — годится и при спаренных GPIO чипов.
+- Обвес стенда: все 16 IO через 4.7к к GND. Делитель 100k(внутр)/4.7k = 0.22 В
+  < VIL 1.0 В → входы читают 0 детерминированно (при 50k внутр = 0.43 В, тот же 0).
+  Эффективность внутренней подтяжки таким обвесом НЕ проверяется — GPPU
+  подтверждает только readback back_pu=255. Выход драйвит 1.06 мА на пин
+  (VOH~4.7 В), 16 пинов = 17 мА при пределе 125 мА.
 
 ## peripheral/Hd44780.h
 - Hd44780<RS,EN,D4,D5,D6,D7>: LCD 4-bit write-only, 0 Б RAM. RW=GND (busy не читается).
-  init(): 40мс power-on + 0x03×3 + 0x02 (4-bit) + 0x28/0x08/0x01/0x06/0x0C.
-  command()/data(): два ниббла, EN pulse 1 мкс. clear/home 2 мс, прочие 50 мкс.
-  Задержки cycle-counted (__builtin_avr_delay_cycles + delayMs<N> цикл) — Tick не нужен.
+- Предусл.: time::init() ОБЯЗАТЕЛЕН — паузы >=1 мс идут по шкале ticks (time/Wait.h).
+  Паузы <1 мс (us<200>/us<50>/cyc<16>) — cycle-counted, Tick не нужен.
+- init(): 40мс power-on + 0x03×3 + 0x02 (4-bit) + 0x28/0x08/0x01/0x06/0x0C.
+  command()/data(): два ниббла, EN pulse 1 мкс (cyc<16>). clear/home — ms<2>,
+  прочие команды — us<50>.
 - setCursor(col,row): 20×4, адреса 0x00/0x40/0x14/0x54. Вне диапазона — игнор.
 - print(const char*) / print(uint32_t): без snprintf. display(on,cursor,blink).
-- Blocking: init ~50 мс однократно, команды ~50 мкс, clear ~2 мс. Не из ISR.
+  print принимает RAM-строку — литералы бенча лежат в .data (48 Б у bench_hd44780),
+  это контракт модуля, не дефект PROGMEM-правки dbg.
+- Blocking: init ~52.8 мс однократно, команда ~72 мкс, clear ~2.03 мс. Не из ISR.
+- Замер @16M: init_us=52784, cmd_us=72, clear_us=2032 (>=1520 по datasheet).
+  Шумовой пол ±4 мкс между сборками (один квант micros).
 
 ## peripheral/DfPlayer.h
 - DfPlayer<TX_PIN,BUSY_PIN,BAUD=9600>: DFPlayer Mini поверх SoftUartTx + BUSY-пин.
   0 Б RAM (пины compile-time, кадр 10 Б на стеке). Замена старому DFPlayer_Micro(Stream&).
-- init(vol=20): Tx::init + BUSY InPullUp + 500 мс cycle-counted (SD init) + volume(vol).
-  Аналог старого begin(). Не требует time::init().
+- init(vol=20): Tx::init + BUSY InPullUp + time::wait::ms<500> (SD init, шкала ticks)
+  + volume(vol). Аналог старого begin(). time::init() ОБЯЗАТЕЛЕН.
 - isBusy(): !BUSY_PIN::read() — LOW=играет, HIGH=простой. Аппаратный статус,
   без парсинга UART-ответов. BUSY не подключён — подтянуть к VCC (всегда false).
 - playTrack(n): cmd 0x03, param=n — индекс трека в корне SD. BadParam если n==0.
@@ -172,7 +253,7 @@ Guard: hw/Mcu.h (#error на чип и F_CPU). Другие чипы/платы 
   эквивалентно старому 0xFFFF-sum+1. FEEDBACK=0.
 - Пауза >=30 мс между командами — ответственность вызывающего. IRQ off ~10 мс/кадр.
 - Ответы модуля не читаются (TX-only). Ошибки SD/файла не видны — только BUSY.
-- Замер @9600/16M, TX=D10, BUSY=D12: init_us=509560 (пауза 500 мс + кадр громкости),
+- Замер @9600/16M, TX=D11, BUSY=D12: init_us=509560 (пауза 500 мс + кадр громкости),
   frame_us=10548 (10 байт: 10412 база + ~120 на ISR в промежутках между байтами,
   каждый put — свой Guard). chk: vol=65249, trk(1)=65271, fld(01,01)=65258.
 - busy_idle=0 (pull-up), busy_trk=1 при 001.mp3 в корне — воспроизведение
@@ -225,6 +306,9 @@ Guard: hw/Mcu.h (#error на чип и F_CPU). Другие чипы/платы 
 - write(p,n): best effort, без Status (у мастера ошибок кроме WCOL нет).
 - SCK=D13=LED: мерцание при передаче нормально. CS устройства — снаружи через hw::Pin.
 - Блочная передача через ISR-буфер — отдельный модуль (под дисплей), позже.
+- Замер: us_4=3 мкс/байт @Div4 (4 МГц SCK), us_2=1 мкс/байт @Div2 (8 МГц).
+  Порядок записи SPSR до SPCR подтверждён — SPI2X применяется и при записи до SPE.
+  rx4/rx2 — Info: валидны только с джампером D11-D12 (MOSI-MISO loopback).
 
 ## bus/I2c.h
 - I2c<HZ,PULLUP>: TWI master, 0 Б RAM, polling bounded-with-timeout. 7-бит адресация (0x00..0x7F).
@@ -244,6 +328,13 @@ Guard: hw/Mcu.h (#error на чип и F_CPU). Другие чипы/платы 
   Успешный хвост write/read/writeRead/ping: return stop(). fail(e): (void)stop(), return err(e) —
   первичная ошибка сохраняется. Bus recovery (залипшая SDA) не реализован.
 - При ошибке содержимое r[] не определено. Неблокирующий state-machine — позже.
+- Замер @100 кГц: TWBR=72, скан 0x08..0x77 находит 2 устройства за 14640 мкс,
+  first=0x20=32. write/read/writeRead/ping подтверждены на MCP23017.
+- Прошивка МК НЕ сбрасывает внешнее устройство: регистры MCP хранят состояние
+  от предыдущего бенча. Бенчи с точными ожиданиями обязаны предустанавливать
+  регистры (bench_i2c_rw: IODIRA=0/IODIRB=0xFF перед pointer-less read).
+- Указатель 0xFF невалиден: карта MCP BANK=0 — 0x00..0x15. Чтение по нему
+  не определено; для тестов использовать валидные адреса.
 
 ## bus/Uart.h
 - Uart<BAUD=9600>: USART0, 0 Б RAM, все static, polling, 8N1 async (UMSEL0=0).
@@ -289,5 +380,5 @@ Guard: hw/Mcu.h (#error на чип и F_CPU). Другие чипы/платы 
   на USART0. deinit() до конца вывода вызывать нельзя — обнуляет UCSR0B.	
 - Не конфликтует с USART0/bootloader/Serial/dbg. Свободные пины: D2-D9, A0-A5.
   Избегать D0/D1 (hardware USART), D10-D13 при активном SPI.
-- Trade-off vs hardware Uart: любой пин / несколько实例ций, но CPU-bound,
-  IRQ off на.transfer, ниже max baud. Для production real-time — hardware Uart.
+- Trade-off vs hardware Uart: любой пин / несколько экземпляров, но CPU-bound,
+  IRQ off на время передачи, ниже max baud. Для production real-time — hardware Uart.

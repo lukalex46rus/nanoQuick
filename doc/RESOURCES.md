@@ -6,9 +6,10 @@
 |---|---|---|
 | Timer0 | Arduino core (millis/micros/delay) | не трогаем |
 | Timer1 | зарезервирован: ICP1 / PWM | свободен |
-| Timer2 | time::Tick (1 мс) + subNow (SUB_US=4 мкс @16M / 8 мкс @8M) | занят; OC2A/OC2B GPIO свободны, analogWrite(3/11) не работает |
+| Timer2 | time::Tick (1 мс) + subNow (SUB_US) + ticks() (32-бит шкала отсчётов) | занят; OC2A/OC2B GPIO свободны, analogWrite(3/11) не работает |
+| CPU (busy-wait) | hw::wait::cyc/us (такты) + time::wait::ms (шкала Tick) | не занимает периферию; блокирует CPU; time::wait требует init и не под Guard |
 | ADC | adc::Adc ИЛИ adc::AdcStream (единовладелец) | по выбору; второй init() обрывает конверсию первого |
-| ADC_vect (__vector_21) | adc::AdcStream | занят при AdcStream; свободен при Adc (polling) |
+| ADC_vect (__vector_21) | adc::AdcStream | занят при AdcStream; свободен при Adc (polling). Три бенча требуют AdcStream.cpp: stream/decimate/rms |
 | USART0 | dbg (бенчи) ИЛИ bus::Uart ИЛИ Arduino Serial | по выбору; конфликт с bootloader при прошивке |
 | USART0 пины | D0=RX(PD0), D1=TX(PD1) | джампер D0-D1 (loopback) ставить ПОСЛЕ upload, снимать ПЕРЕД прошивкой |
 | SPI | bus::SpiMaster (polling) | занят: PB2 SS, PB3 MOSI(D11), PB4 MISO(D12), PB5 SCK(D13); SCK=D13=LED мерцает |
@@ -16,10 +17,10 @@
 | INT0/INT1, PCINT | будущие кнопки/энкодер | свободны |
 | GPIO PortB/C/D | hw::Port / hw::Pin | set/clr RMW не атомарны vs ISR; flip атомарен; read() PINx с задержкой синхронизатора |
 | GPIO (soft UART) | bus::SoftUartTx/Rx (bit-bang) | свободен: любые пины кроме занятых периферией; несколько экземпляров |
-| MCP23017 (внешний) | peripheral::Mcp23017<ADDR,BUS> | на шине TWI: 0x20..0x27, до 8 чипов × 16 GPIO = 128 линий |
 | GPIO (LCD) | peripheral::Hd44780<RS,EN,D4..D7> | 6 пинов, write-only (RW=GND); свободен выбор пинов |
-| GPIO (DFPlayer) | peripheral::DfPlayer<TX_PIN,BUSY_PIN> | 2 пина: TX через SoftUartTx (IRQ off ~10мс/кадр), BUSY вход (аппаратный статус) |
-| CPU (busy-wait) | hw::wait::cyc/us (такты) + time::wait::ms (шкала Tick) | не занимает периферию; блокирует CPU; time::wait требует init и не под Guard |
+| GPIO (DFPlayer) | peripheral::DfPlayer<TX_PIN,BUSY_PIN> | 2 пина: TX через SoftUartTx (IRQ off ~10мс/кадр), BUSY вход. Стенд: D11 TX / D12 BUSY (SPI не активен одновременно) |
+| MCP23017 (внешний) | peripheral::Mcp23017<ADDR,BUS> | на шине TWI: 0x20..0x27, до 8 чипов × 16 GPIO = 128 линий. Проверено 2 чипа 0x20/0x21, изоляция A0 доказана |
+| EEPROM | hw::Eeprom (сырой доступ) | занят при использовании: 1024 Б, EEAR/EEDR/EECR. Вектор EE_RDY свободен. Запись 7.1 мс/байт (замер на клоне; datasheet 3.4). Guard только на окно EEAR/EEDR, ожидание снаружи |
 
 ## Примечания
 - USART0 один: bus::Uart<BAUD> и dbg и Serial не сосуществуют. init() перезаписывает настройки.
@@ -30,3 +31,7 @@
   но OCR2B=0 от Arduino core взводит OCF2B каждый оборот (норма, OCIE2B=0).
 - SPI/TWI polling (без ISR): блокировка ограничена Deadline (I2c/Uart) или доказуема (Spi master SPE=1).
 - Прерывания USART/SPI/TWI не используются — векторы свободны для будущих ISR-модулей.
+- EEPROM (для нового модуля): 1024 Б, ресурс 100k циклов записи на байт.
+  Запись байта 3.4 мс — под Guard держать нельзя (UART/millis встанут).
+  Разделять: под AtomicBlock только окно EEAR/EEDR, busy-wait снаружи.
+  EE_RDY прерывание не используется — polling EEPE.

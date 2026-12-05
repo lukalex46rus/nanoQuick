@@ -42,10 +42,10 @@ void setup() {
     uint32_t c1 = ::micros();
 
     dbg::ptext(PSTR("\r\n=== P0-3: micros confirm ===\r\n"));
-    dbg::row ("ours_1k =", ours);
-    dbg::row ("core_1k =", core);
-    dbg::row ("span_our=", u1 - u0);
-    dbg::row ("span_cor=", c1 - c0);
+    dbg::prow(PSTR("ours_1k ="), ours);
+    dbg::prow(PSTR("core_1k ="), core);
+    dbg::prow(PSTR("span_our="), u1 - u0);
+    dbg::prow(PSTR("span_cor="), c1 - c0);
     dbg::psrow(PSTR("span_dif="), (int32_t)(u1-u0) - (int32_t)(c1-c0));
     dbg::flush();
 }

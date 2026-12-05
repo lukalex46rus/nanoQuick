@@ -37,8 +37,8 @@ void loop() {
         uint32_t ms = ::millis();
         int32_t  d  = (int32_t)m - (int32_t)ms;
 
-        dbg::row ("counter=", m);
-        dbg::row ("core_ms=", ms);
+        dbg::prow(PSTR("counter="), m);
+        dbg::prow(PSTR("core_ms="), ms);
         dbg::psrow(PSTR("diff   ="), d);
         dbg::flush();
     }
