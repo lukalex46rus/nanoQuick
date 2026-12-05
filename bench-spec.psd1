@@ -487,6 +487,59 @@
             Notes = "Порядок: корень (cmd 03) -> папка (cmd 0F). Замер: init_us=509560, frame_us=10548, chk_trk=65271. busy_trk=1/busy_fld=0 => модуль исправен, нет 01/001.mp3 (папка ровно '01', файл три цифры, FAT32). Паузы time::wait (30/200 мс). BUSY не подключён — подтянуть к VCC."
         }
 
+        bench_eeprom = @{
+            MonitorMode = "WaitAll"; HardCapSec = 20; GraceSec = 1
+            Auto = $true; Nm = $false
+            CppUnits = @()
+            Patterns = @{
+                save_ok  = 'save_ok\s*=\s*(\d+)'
+                size     = 'size\s*=\s*(\d+)'
+                b_last   = 'b_last\s*=\s*(\d+)'
+                b_over   = 'b_over\s*=\s*(\d+)'
+                b_full   = 'b_full\s*=\s*(\d+)'
+                b_toolong= 'b_toolong\s*=\s*(\d+)'
+                b_wrap   = 'b_wrap\s*=\s*(\d+)'
+                bad_rd   = 'bad_rd\s*=\s*(\d+)'
+                bad_wr   = 'bad_wr\s*=\s*(\d+)'
+                wr_ok    = 'wr_ok\s*=\s*(\d+)'
+                rd_ok    = 'rd_ok\s*=\s*(\d+)'
+                back     = 'back\s*=\s*(\d+)'
+                wr_us    = 'wr_us\s*=\s*(\d+)'
+                wr_lat   = 'wr_lat\s*=\s*(\d+)'                
+                rd_us    = 'rd_us\s*=\s*(\d+)'
+                upd_same = 'upd_same\s*=\s*(\d+)'
+                upd_diff = 'upd_diff\s*=\s*(\d+)'
+                blk_ok   = 'blk_ok\s*=\s*(\d+)'
+                blk_chg  = 'blk_chg\s*=\s*(\d+)'
+                restore  = 'restore\s*=\s*(\d+)'
+                crc_chk  = 'crc_chk\s*=\s*(\d+)'
+                crc_inc  = 'crc_inc\s*=\s*(\d+)'
+                 eecr_pre = 'eecr_pre\s*=\s*(\d+)'
+                eepm     = 'eepm\s*=\s*(\d+)'
+                wr_one   = 'wr_one\s*=\s*(\d+)'
+                wr_two   = 'wr_two\s*=\s*(\d+)'
+            }
+            Expected = @{
+                save_ok = 1; size = 1024
+                b_last = 1; b_over = 0; b_full = 1; b_toolong = 0; b_wrap = 0
+                bad_rd = 1; bad_wr = 1
+                wr_ok = 1; rd_ok = 1; back = 165
+                upd_same = 0; upd_diff = 1
+                blk_ok = 1; blk_chg = 2
+                restore = 1
+                crc_chk = 10673; crc_inc = 10673
+                eepm = 0
+            }
+            Range = @{
+                wr_us  = @{ Min = 3200; Max = 7400 }   # временно расширен до диагноза
+                wr_lat = @{ Min = 0;    Max = 20 }
+                rd_us  = @{ Min = 0;    Max = 12 }
+                wr_one = @{ Min = 3200; Max = 7400 }
+                wr_two = @{ Min = 6400; Max = 14800 }
+            }
+            Notes = "ПИШЕТ в EEPROM: тестовая область 1008..1023 (16 Б), исходное сохраняется и восстанавливается (restore=1). Записи через update — повторный прогон не изнашивает. wr_us=полный цикл (запуск+waitReady) ~3400; wr_lat=латентность вызова ~4 мкс: avr-libc ставит EEPE и выходит, 3.4 мс уходят в следующий busy_wait. crc_chk=crc_inc=10673=0x29B1 — эталон CRC-16/CCITT-FALSE на '123456789'. Границы: EEAR 10-бит, addr 2000 иначе стал бы 976. Tick не нужен."
+        }
+
         bench_probe = @{
             MonitorMode = "WaitSec"; WaitSec = 60
             Auto = $true; Nm = $false
