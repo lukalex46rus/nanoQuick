@@ -67,60 +67,56 @@ run_bench.ps1 + bench-spec.psd1 (расширение .psd1 обязательн
 линия всех бенчей за один прогон.
 
 Режимы монитора: WaitAll (все Patterns), WaitSec (фикс), Visual.
-hardCap действует в ЛЮБОМ режиме; effCap = max(hardCap, waitSec+5) — запись
-в meta не противоречива. GraceSec применяется всегда, до закрытия порта.
-exitBy фиксирует причину выхода: patterns / wait / cap / exited / visual.
-Parse-Monitor берёт ПОСЛЕДНЕЕ совпадение regex (периодические бенчи: первая
-итерация включает setup).
+hardCap действует в ЛЮБОМ режиме; effCap = max(hardCap, waitSec+5).
+GraceSec применяется всегда, до закрытия порта. exitBy: patterns/wait/cap/exited/visual.
+Parse-Monitor берёт ПОСЛЕДНЕЕ совпадение regex.
 
-Статусы: PASS, FAIL (числа вне допуска), NO_OUTPUT (parsed==0 — бенч молчит),
-PARTIAL (часть метрик не напечатана), SPEC_ERROR (Range без Min/Max),
-COMPILE_FAIL, UPLOAD_FAIL, BUILD_ONLY (-SkipMonitor), SKIP (обвес не подтверждён),
-VISUAL. NO_OUTPUT/PARTIAL отделены от FAIL намеренно: «молчит» и «неверные числа»
+Статусы: PASS, FAIL (числа вне допуска), NO_OUTPUT (parsed==0), PARTIAL (часть
+метрик не напечатана), SPEC_ERROR (Range без Min/Max), COMPILE_FAIL, UPLOAD_FAIL,
+BUILD_ONLY (-SkipMonitor), SKIP (обвес не подтверждён), VISUAL.
+NO_OUTPUT/PARTIAL отделены от FAIL намеренно: «молчит» и «неверные числа»
 требуют разной диагностики.
 
 Результаты: results/<stamp>/<bench>/log.txt (единый читаемый: SIZE + VERDICT
-+ HINTS + MONITOR + вывод), meta.json (машина, включая verdict[] структурно),
++ HINTS + MONITOR + вывод), meta.json (машина, verdict[] структурно),
 symbols.txt (если -Nm/-Search: TOP-20 + суммы секций + FILTER + FULL),
 raw/ (compile/upload/monitor) — только при отклонении от PASS или -KeepRaw.
-results/<stamp>/summary.md (глаза), run.json (машина, сводный для диффов).
-Expected — точные значения; Range — допуски (jitter/overhead); Info — не влияет на pass.
+results/<stamp>/summary.md, run.json. Expected — точные; Range — допуски; Info — не влияет.
 
 Сессия: results/session.md + session.json, перезаписываются после каждого прогона.
-Сессия = цепочка прогонов с разрывом <= SessionGapMin (30 мин, подобрано
-по истории: 5 мин рвёт один этап работы) при том же fqbn/port. Пустой порт
-(-SkipMonitor) контекст не меняет. anchor = момент ЗАВЕРШЕНИЯ прогона, чтобы
-длинный -Bench All не съедал окно собственным временем. Даёт Δflash/Δsram
-к предыдущему прогону того же бенча. Управление: -Session Auto|New|Off.
+Сессия = цепочка прогонов с разрывом <= SessionGapMin (30 мин) при том же fqbn/port.
+Пустой порт (-SkipMonitor) контекст не меняет. anchor = момент ЗАВЕРШЕНИЯ прогона.
+Даёт Δflash/Δsram к предыдущему прогону того же бенча. -Session Auto|New|Off.
 Даты парсить единым ConvertTo-Dt: ConvertFrom-Json сам превращает ISO-строки
 в [datetime], повторный [datetime]::Parse от DateTime даёт MM/dd/yyyy,
 который текущая культура читает как dd/MM — сдвиг 293 суток.
 
 CppUnits (R5): белый список единиц трансляции в spec. arduino-cli компилирует
-ВСЕ .cpp в sketch/src рекурсивно; ISR-символ силён и перебивает weak-алиас crt
-на __bad_interrupt, .vectors — KEEP, поэтому ISR и его данные живут без единого
-вызова. Замер: AdcStream.cpp = +76 B flash / +129 B SRAM во всех сборках,
-Tick.cpp = +74 B / +4 B. Отсутствие поля = фильтр выключен (старый spec);
-@() = осознанно без .cpp. Ошибка списка видна как undefined reference, не тихо.
+ВСЕ .cpp в sketch/src рекурсивно; ISR-символ силён и перебивает weak-алиас crt,
+.vectors — KEEP, поэтому ISR и его данные живут без единого вызова.
+Замер: AdcStream.cpp = +76 B flash / +129 B SRAM; Tick.cpp = +74 B / +4 B.
+.bss модель: 9 без Tick / 13 с Tick / 147 с AdcStream+consumer
+(buf 128 + head 1 + tail 1 + missed 4 = 134).
+Три бенча требуют AdcStream.cpp: adc_stream, adc_decimate, rms.
+Отсутствие поля = фильтр выключен (старый spec); @() = осознанно без .cpp.
+Ошибка списка видна как undefined reference, не тихо.
 
-dbg (bench-слой): литералы через ptext/prow/psrow + PSTR (лежат во flash).
-text/row — для RAM-строк (буфер числа в num). Забытый PSTR — ошибка сборки
-(static char[] нельзя инициализировать указателем), не тихий мусор.
-Эффект: .data → 0 у 16 бенчей, SRAM = чистый .bss (9 без Tick / 13 с Tick /
-147 с AdcStream+consumer). Остатки .data законны: массивы данных и литералы
-Hd44780::print (RAM-контракт модуля).
+dbg (bench-слой): литералы через ptext/prow/psrow + PSTR (во flash).
+text/row — для RAM-строк (буфер числа в num). Забытый PSTR — ошибка сборки,
+не тихий мусор. Эффект: .data → 0 у 25 из 27 бенчей. Остатки законны:
+hd44780 48 B (Lcd::print, RAM-контракт модуля), softuart 4 B (массив паттернов),
+deadline 12 B (массив фаз KS[6]).
 
 - dbg::flush() ждёт TXC0, который взводится ТОЛЬКО после реальной передачи
-  (datasheet UCSRnA bit 6, reset=0). Вызов до первого отправленного байта
-  зависал навсегда: bench_softuart давал NO_OUTPUT, все 4 метрики MISSING,
-  включая tx_us, не зависящую от обвеса. Исправлено: ожидание UDRE, затем TXC
-  с ограничением ~29 мс (+22 B flash, 0 B RAM). Правило R2 распространяется
-  и на bench-слой.
-- Метрики печатать по факту получения, не общим блоком в конце setup():
-  иначе любая ранняя осечка обнуляет все метрики и диагностика становится слепой.
+  (UCSRnA bit 6, reset=0). Вызов до первого байта зависал навсегда:
+  bench_softuart давал NO_OUTPUT, все 4 метрики MISSING. Исправлено: ожидание
+  UDRE, затем TXC с ограничением ~29 мс (+22 B flash, 0 B RAM).
+  Правило R2 распространяется и на bench-слой.
+- Метрики печатать по факту получения, не общим блоком в конце setup().
 - Бенчи с точными ожиданиями на внешних чипах обязаны предустанавливать
-  регистры: прошивка МК не сбрасывает внешнее устройство. Иначе ожидание зависит от
-  порядка прогонов (bench_i2c_rw: val00=255 вместо 0 после i2c_reg).
+  регистры: прошивка МК не сбрасывает внешнее устройство.
+- Бенчи, пишущие в EEPROM, обязаны сохранять и восстанавливать исходное
+  содержимое тестовой области (restore=1) и не пересекаться с продуктивными.
 
 ## Приёмка модуля
 1. CONTRACTS.md обновлён (контракт = фактический API).
